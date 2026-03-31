@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -23,7 +23,7 @@ import org.joml.Matrix4f;
 @Environment(EnvType.CLIENT)
 public class SolidFluidMergerScreen extends AbstractEnergyContainerScreen<SolidFluidMergerMenu> {
 
-    private static final ResourceLocation SF_MERGER_LOCATION = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/container/solid_fluid_merger.png");
+    private static final Identifier SF_MERGER_LOCATION = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/container/solid_fluid_merger.png");
 
     public SolidFluidMergerScreen(SolidFluidMergerMenu abstractContainerMenu, Inventory inventory, Component component) {
         super(abstractContainerMenu, inventory, component);
@@ -111,8 +111,8 @@ public class SolidFluidMergerScreen extends AbstractEnergyContainerScreen<SolidF
             return;
 
         TextureAtlasSprite sprite = FluidRenderHandlerRegistryImpl.INSTANCE.get(fluid).getFluidSprites(null, null, fluid.defaultFluidState())[0];
-        ResourceLocation texture = sprite.contents().name();
-        texture = ResourceLocation.fromNamespaceAndPath(texture.getNamespace(), "textures/" + texture.getPath() + ".png");
+        Identifier texture = sprite.contents().name();
+        texture = Identifier.fromNamespaceAndPath(texture.getNamespace(), "textures/" + texture.getPath() + ".png");
 
         int totalMergingTime = this.getMenu().getTotalMergingTime();
         float progressedTime = totalMergingTime * progression;

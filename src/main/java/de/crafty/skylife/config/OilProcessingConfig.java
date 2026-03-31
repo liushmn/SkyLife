@@ -5,7 +5,7 @@ import de.crafty.lifecompat.util.EnergyUnitConverter;
 import de.crafty.lifecompat.util.FluidUnitConverter;
 import de.crafty.skylife.registry.ItemRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -69,7 +69,7 @@ public class OilProcessingConfig extends AbstractSkyLifeConfig {
     public void load() {
         super.load();
 
-        this.noPI_result = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(this.data().get("noPI_result").getAsString()));
+        this.noPI_result = BuiltInRegistries.ITEM.getValue(Identifier.parse(this.data().get("noPI_result").getAsString()));
         this.decodeRecipes();
     }
 
@@ -97,11 +97,11 @@ public class OilProcessingConfig extends AbstractSkyLifeConfig {
 
         this.data().getAsJsonObject("recipes").keySet().forEach(key -> {
 
-            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(key));
+            Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(key));
             JsonObject recipeJson = this.data().getAsJsonObject("recipes").getAsJsonObject(key);
 
             this.recipes.put(item, new ProcessingRecipe(item,
-                    BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(recipeJson.get("output").getAsString())),
+                    BuiltInRegistries.ITEM.getValue(Identifier.parse(recipeJson.get("output").getAsString())),
                     recipeJson.get("outputCount").getAsInt(),
                     recipeJson.get("requiredLiquid").getAsInt(),
                     recipeJson.get("processingTime").getAsInt()

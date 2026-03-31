@@ -8,7 +8,7 @@ import de.crafty.skylife.registry.FluidRegistry;
 import de.crafty.skylife.util.ClassUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -124,13 +124,13 @@ public class BlockMeltingConfig extends AbstractSkyLifeConfig {
     private void decodeMeltingRecipes() {
         LinkedHashMap<Block, MeltingRecipe> meltables = new LinkedHashMap<>();
         this.data().keySet().forEach(id -> {
-            Block block = BuiltInRegistries.BLOCK.getValue(ResourceLocation.tryParse(id));
+            Block block = BuiltInRegistries.BLOCK.getValue(Identifier.tryParse(id));
 
             JsonArray heatSourcesEncoded = this.data().getAsJsonObject(id).getAsJsonArray("validHeatSources");
             List<HeatSource> heatSources = new LinkedList<>();
             heatSourcesEncoded.forEach(e -> {
                 JsonObject config = e.getAsJsonObject();
-                Block heatBlock = BuiltInRegistries.BLOCK.getValue(ResourceLocation.tryParse(config.get("heatBlock").getAsString()));
+                Block heatBlock = BuiltInRegistries.BLOCK.getValue(Identifier.tryParse(config.get("heatBlock").getAsString()));
 
                 //Condition Decoding
                 JsonArray conditionConfigs = config.getAsJsonArray("conditions");
@@ -146,7 +146,7 @@ public class BlockMeltingConfig extends AbstractSkyLifeConfig {
                 ItemStack representable = ItemStack.CODEC.decode(JsonOps.INSTANCE, config.getAsJsonObject("representable")).getOrThrow().getFirst();
                 heatSources.add(new HeatSource(heatBlock, conditions, heatEfficiency, representable));
             });
-            Fluid meltingResult = BuiltInRegistries.FLUID.getValue(ResourceLocation.tryParse(this.data().getAsJsonObject(id).get("meltingResult").getAsString()));
+            Fluid meltingResult = BuiltInRegistries.FLUID.getValue(Identifier.tryParse(this.data().getAsJsonObject(id).get("meltingResult").getAsString()));
             meltables.put(block, new MeltingRecipe(heatSources, meltingResult));
         });
         this.meltables = meltables;

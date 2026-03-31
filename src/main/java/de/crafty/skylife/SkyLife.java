@@ -14,7 +14,7 @@ import de.crafty.skylife.network.SkyLifeNetworkServer;
 import de.crafty.skylife.structure.resource_island.ResourceIslandStructure;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +26,7 @@ public class SkyLife implements ModInitializer {
     public static final String MODID = "skylife";
     public static final Logger LOGGER = LoggerFactory.getLogger("Skylife");
 
-    public static final ResourceLocation JEI_RECIPE_GUI = ResourceLocation.fromNamespaceAndPath(MODID, "textures/gui/skylife_gui.png");
+    public static final Identifier JEI_RECIPE_GUI = Identifier.fromNamespaceAndPath(MODID, "textures/gui/skylife_gui.png");
 
     private static SkyLife instance;
 
@@ -65,10 +65,10 @@ public class SkyLife implements ModInitializer {
         ItemGroupRegistry.registerModItems();
 
         //TODO Fix crash with addBucketToGroup called twice
-        BucketCompatibility.addBucketsToGroup(ResourceLocation.withDefaultNamespace("iron"), ItemRegistry.MOLTEN_OBSIDIAN_BUCKET, ItemRegistry.OIL_BUCKET);
+        BucketCompatibility.addBucketsToGroup(Identifier.withDefaultNamespace("iron"), ItemRegistry.MOLTEN_OBSIDIAN_BUCKET, ItemRegistry.OIL_BUCKET);
 
         BucketCompatibility.registerBucketGroup(
-                ResourceLocation.fromNamespaceAndPath(MODID, "wood"),
+                Identifier.fromNamespaceAndPath(MODID, "wood"),
                 ItemRegistry.WOODEN_BUCKET,
                 ItemRegistry.WOODEN_WATER_BUCKET,
                 ItemRegistry.WOODEN_POWDER_SNOW_BUCKET

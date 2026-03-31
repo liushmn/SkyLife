@@ -19,7 +19,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -276,7 +276,7 @@ public class OilProcessorBlockEntity extends AbstractFluidEnergyContainerBlockEn
         this.progress = tag.getInt("progress");
         this.totalProcessingTime = tag.getInt("totalProcessingTime");
 
-        this.currentRecipeOutput = "null".equals(tag.getString("currentRecipeOutput")) ? null : BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(tag.getString("currentRecipeOutput")));
+        this.currentRecipeOutput = "null".equals(tag.getString("currentRecipeOutput")) ? null : BuiltInRegistries.ITEM.getValue(Identifier.parse(tag.getString("currentRecipeOutput")));
         this.requiredLiquidAmount = tag.getInt("requiredLiquidAmount");
         this.outputCount = tag.getInt("outputCount");
 

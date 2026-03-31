@@ -22,15 +22,15 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluids;
 
 import java.awt.*;
 
 public class OilProcessorRenderer extends SimpleEnergyBlockRenderer<OilProcessorBlockEntity> {
 
-    private static final ResourceLocation BURNING_INDICATOR = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/oil_processor/burning_indicator.png");
-    private static final ResourceLocation PROCESSING_INDICATOR = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/oil_processor/processing_indicator.png");
+    private static final Identifier BURNING_INDICATOR = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/oil_processor/burning_indicator.png");
+    private static final Identifier PROCESSING_INDICATOR = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/oil_processor/processing_indicator.png");
 
 
     private final ModelPart burningIndicatorModel, processingIndicatorModel;

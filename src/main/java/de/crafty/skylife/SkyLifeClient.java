@@ -30,7 +30,7 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.component.CustomData;
 
 public class SkyLifeClient implements ClientModInitializer {
@@ -43,16 +43,16 @@ public class SkyLifeClient implements ClientModInitializer {
         instance = this;
 
         FluidRenderHandlerRegistry.INSTANCE.register(FluidRegistry.MOLTEN_OBSIDIAN, FluidRegistry.MOLTEN_OBSIDIAN_FLOWING, new SimpleFluidRenderHandler(
-                ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "block/molten_obsidian_still"),
-                ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "block/molten_obsidian_flow")
+                Identifier.fromNamespaceAndPath(SkyLife.MODID, "block/molten_obsidian_still"),
+                Identifier.fromNamespaceAndPath(SkyLife.MODID, "block/molten_obsidian_flow")
         ));
 
         FluidRenderHandlerRegistry.INSTANCE.register(FluidRegistry.OIL, FluidRegistry.OIL_FLOWING, new SimpleFluidRenderHandler(
-                ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "block/oil_still"),
-                ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "block/oil_flow")
+                Identifier.fromNamespaceAndPath(SkyLife.MODID, "block/oil_still"),
+                Identifier.fromNamespaceAndPath(SkyLife.MODID, "block/oil_flow")
         ));
 
-        ConditionalItemModelProperties.ID_MAPPER.put(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "mob_filled"), MobFilled.MAP_CODEC);
+        ConditionalItemModelProperties.ID_MAPPER.put(Identifier.fromNamespaceAndPath(SkyLife.MODID, "mob_filled"), MobFilled.MAP_CODEC);
 
 
         ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex == 1 && world != null && pos != null ? BiomeColors.getAverageWaterColor(world, pos) : -1, BlockRegistry.LEAF_PRESS);

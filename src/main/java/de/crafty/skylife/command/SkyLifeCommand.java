@@ -2,7 +2,6 @@ package de.crafty.skylife.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import de.crafty.eiv.recipe.ServerRecipeManager;
 import de.crafty.skylife.SkyLife;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;

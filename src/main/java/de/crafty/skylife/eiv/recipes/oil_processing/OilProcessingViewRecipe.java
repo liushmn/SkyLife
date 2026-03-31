@@ -1,18 +1,17 @@
 package de.crafty.skylife.eiv.recipes.oil_processing;
-
-import de.crafty.eiv.api.recipe.IEivRecipeViewType;
-import de.crafty.eiv.api.recipe.IEivViewRecipe;
-import de.crafty.eiv.extra.FluidStack;
-import de.crafty.eiv.recipe.inventory.RecipeViewMenu;
-import de.crafty.eiv.recipe.inventory.RecipeViewScreen;
-import de.crafty.eiv.recipe.inventory.SlotContent;
-import de.crafty.eiv.recipe.rendering.AnimationTicker;
+import de.crafty.eiv.common.api.recipe.IEivRecipeViewType;
+import de.crafty.eiv.common.api.recipe.IEivViewRecipe;
+import de.crafty.eiv.common.extra.FluidStack;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewMenu;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewScreen;
+import de.crafty.eiv.common.recipe.inventory.SlotContent;
+import de.crafty.eiv.common.recipe.rendering.AnimationTicker;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.eiv.EivIntegration;
 import de.crafty.skylife.registry.FluidRegistry;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -33,7 +32,7 @@ public class OilProcessingViewRecipe implements IEivViewRecipe {
         this.result = SlotContent.of(result);
 
         int viewTime = processingTime / 4;
-        this.processingTicker = AnimationTicker.create(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "oil_processing_" + viewTime), viewTime);
+        this.processingTicker = AnimationTicker.create(Identifier.fromNamespaceAndPath(SkyLife.MODID, "oil_processing_" + viewTime), viewTime);
 
     }
 

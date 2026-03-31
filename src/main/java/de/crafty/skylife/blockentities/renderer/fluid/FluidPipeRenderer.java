@@ -20,7 +20,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.material.Fluids;
 
@@ -29,7 +29,7 @@ import java.util.List;
 
 public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implements BlockEntityRenderer<T> {
 
-    private static final ResourceLocation ARROWS = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/fluid/fluid_pipe_io_widgets.png");
+    private static final Identifier ARROWS = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/fluid/fluid_pipe_io_widgets.png");
 
     protected final ModelPart downArrowModel, upArrowModel, io_model;
 

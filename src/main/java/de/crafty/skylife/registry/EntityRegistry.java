@@ -8,7 +8,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
@@ -17,8 +17,8 @@ import java.util.LinkedHashMap;
 
 public class EntityRegistry {
 
-    private static final LinkedHashMap<ResourceLocation, EntityType<? extends LivingEntity>> LIVING_ENTITY_TYPES = new LinkedHashMap<>();
-    private static final LinkedHashMap<ResourceLocation, AttributeSupplier> ATTRIBUTES = new LinkedHashMap<>();
+    private static final LinkedHashMap<Identifier, EntityType<? extends LivingEntity>> LIVING_ENTITY_TYPES = new LinkedHashMap<>();
+    private static final LinkedHashMap<Identifier, AttributeSupplier> ATTRIBUTES = new LinkedHashMap<>();
 
     public static final EntityType<ResourceSheepEntity> COAL_SHEEP = registerResourceSheep("coal_sheep", ResourceSheepEntity.Type.COAL);
     public static final EntityType<ResourceSheepEntity> IRON_SHEEP = registerResourceSheep("iron_sheep", ResourceSheepEntity.Type.IRON);
@@ -41,9 +41,9 @@ public class EntityRegistry {
 
 
     private static <T extends LivingEntity> EntityType<T> registerLivingEntity(String id, EntityType.Builder<T> builder, AttributeSupplier.Builder attributes) {
-        EntityType<T> type = builder.build(ResourceKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id)));
-        LIVING_ENTITY_TYPES.put(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id), type);
-        ATTRIBUTES.put(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id), attributes.build());
+        EntityType<T> type = builder.build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, id)));
+        LIVING_ENTITY_TYPES.put(Identifier.fromNamespaceAndPath(SkyLife.MODID, id), type);
+        ATTRIBUTES.put(Identifier.fromNamespaceAndPath(SkyLife.MODID, id), attributes.build());
         return type;
     }
 
@@ -51,7 +51,7 @@ public class EntityRegistry {
         return registerLivingEntity(id, EntityType.Builder.<ResourceSheepEntity>of((entityType, world) -> new ResourceSheepEntity(entityType, world, resourceType), MobCategory.CREATURE).sized(0.9F, 1.3F).eyeHeight(1.235F).passengerAttachments(1.2375F).clientTrackingRange(10), ResourceSheepEntity.createSheepAttributes(resourceType));
     }
 
-    public static LinkedHashMap<ResourceLocation, EntityType<? extends LivingEntity>> getLivingEntityTypes() {
+    public static LinkedHashMap<Identifier, EntityType<? extends LivingEntity>> getLivingEntityTypes() {
         return LIVING_ENTITY_TYPES;
     }
 
@@ -63,22 +63,22 @@ public class EntityRegistry {
     public static class ModelLayers {
 
         //Entity
-        public static final ModelLayerLocation RESOURCE_SHEEP = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "resourcesheep"), "main");
-        public static final ModelLayerLocation RESOURCE_SHEEP_FUR = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "resourcesheep"), "fur");
-        public static final ModelLayerLocation RESOURCE_SHEEP_BABY = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "resourcesheep_baby"), "main");
-        public static final ModelLayerLocation RESOURCE_SHEEP_BABY_FUR = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "resourcesheep_baby"), "fur");
+        public static final ModelLayerLocation RESOURCE_SHEEP = new ModelLayerLocation(Identifier.fromNamespaceAndPath(SkyLife.MODID, "resourcesheep"), "main");
+        public static final ModelLayerLocation RESOURCE_SHEEP_FUR = new ModelLayerLocation(Identifier.fromNamespaceAndPath(SkyLife.MODID, "resourcesheep"), "fur");
+        public static final ModelLayerLocation RESOURCE_SHEEP_BABY = new ModelLayerLocation(Identifier.fromNamespaceAndPath(SkyLife.MODID, "resourcesheep_baby"), "main");
+        public static final ModelLayerLocation RESOURCE_SHEEP_BABY_FUR = new ModelLayerLocation(Identifier.fromNamespaceAndPath(SkyLife.MODID, "resourcesheep_baby"), "fur");
 
 
         //BlockEntity
-        public static final ModelLayerLocation ENERGY_STORAGE_CORE = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "energystorage"), "core");
-        public static final ModelLayerLocation BLOCK_BREAKER_CHAIN = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "block_breaker"), "chain");
-        public static final ModelLayerLocation OIL_PROCESSOR_BURNING_INDICATOR = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "oil_processor"), "burning_indicator");
-        public static final ModelLayerLocation OIL_PROCESSOR_PROCESSING_INDICATOR = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "oil_processor"), "processing_indicator");
+        public static final ModelLayerLocation ENERGY_STORAGE_CORE = new ModelLayerLocation(Identifier.fromNamespaceAndPath(SkyLife.MODID, "energystorage"), "core");
+        public static final ModelLayerLocation BLOCK_BREAKER_CHAIN = new ModelLayerLocation(Identifier.fromNamespaceAndPath(SkyLife.MODID, "block_breaker"), "chain");
+        public static final ModelLayerLocation OIL_PROCESSOR_BURNING_INDICATOR = new ModelLayerLocation(Identifier.fromNamespaceAndPath(SkyLife.MODID, "oil_processor"), "burning_indicator");
+        public static final ModelLayerLocation OIL_PROCESSOR_PROCESSING_INDICATOR = new ModelLayerLocation(Identifier.fromNamespaceAndPath(SkyLife.MODID, "oil_processor"), "processing_indicator");
 
 
-        public static final ModelLayerLocation FLUID_PIPE_DOWN_ARROW = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "fluid_pipe"), "down_arrow");
-        public static final ModelLayerLocation FLUID_PIPE_UP_ARROW = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "fluid_pipe"), "up_arrow");
-        public static final ModelLayerLocation FLUID_PIPE_INOUT = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "fluid_pipe"), "inout");
+        public static final ModelLayerLocation FLUID_PIPE_DOWN_ARROW = new ModelLayerLocation(Identifier.fromNamespaceAndPath(SkyLife.MODID, "fluid_pipe"), "down_arrow");
+        public static final ModelLayerLocation FLUID_PIPE_UP_ARROW = new ModelLayerLocation(Identifier.fromNamespaceAndPath(SkyLife.MODID, "fluid_pipe"), "up_arrow");
+        public static final ModelLayerLocation FLUID_PIPE_INOUT = new ModelLayerLocation(Identifier.fromNamespaceAndPath(SkyLife.MODID, "fluid_pipe"), "inout");
 
 
     }

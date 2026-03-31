@@ -6,19 +6,19 @@ import java.util.function.UnaryOperator;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.component.CustomData;
 
 public class DataComponentTypeRegistry {
 
-    private static final LinkedHashMap<ResourceLocation, DataComponentType<CustomData>> NBT_TAG_TYPES = new LinkedHashMap<>();
+    private static final LinkedHashMap<Identifier, DataComponentType<CustomData>> NBT_TAG_TYPES = new LinkedHashMap<>();
 
     public static final DataComponentType<CustomData> SAVED_ENTITY = registerNbt("stored_entity", builder -> builder.persistent(CustomData.CODEC));
 
 
     private static DataComponentType<CustomData> registerNbt(String id, UnaryOperator<DataComponentType.Builder<CustomData>> builderOperator) {
         DataComponentType<CustomData> componentType = builderOperator.apply(DataComponentType.builder()).build();
-        NBT_TAG_TYPES.put(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id), componentType);
+        NBT_TAG_TYPES.put(Identifier.fromNamespaceAndPath(SkyLife.MODID, id), componentType);
         return componentType;
     }
 

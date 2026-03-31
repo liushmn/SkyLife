@@ -48,7 +48,8 @@ public class LeafPressBlock extends Block implements EntityBlock, BucketPickup, 
             Blocks.MANGROVE_LEAVES,
             Blocks.AZALEA_LEAVES,
             Blocks.FLOWERING_AZALEA_LEAVES,
-            Blocks.CHERRY_LEAVES
+            Blocks.CHERRY_LEAVES,
+            Blocks.PALE_OAK_LEAVES
     );
 
     public static final IntegerProperty PROGRESS = IntegerProperty.create("progress", 0, 6);

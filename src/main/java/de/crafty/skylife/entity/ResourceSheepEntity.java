@@ -11,7 +11,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -309,8 +309,8 @@ public class ResourceSheepEntity extends Animal implements Shearable {
         private final Supplier<Item> resource;
         private final Supplier<ResourceWheatItem> bait;
         private final float strength;
-        private final ResourceLocation texture;
-        private final ResourceLocation fur_texture;
+        private final Identifier texture;
+        private final Identifier fur_texture;
         private final SoundEvent sound;
         private final boolean isFortuneEffective;
 
@@ -319,8 +319,8 @@ public class ResourceSheepEntity extends Animal implements Shearable {
             this.bait = bait;
             this.strength = strength;
 
-            this.texture = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/resourcesheep/" + sheepTexture + ".png");
-            this.fur_texture = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/resourcesheep/fur/" + this.name().toLowerCase() + ".png");
+            this.texture = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/resourcesheep/" + sheepTexture + ".png");
+            this.fur_texture = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/resourcesheep/fur/" + this.name().toLowerCase() + ".png");
 
             this.sound = sound;
             this.isFortuneEffective = isFortuneEffective;
@@ -338,11 +338,11 @@ public class ResourceSheepEntity extends Animal implements Shearable {
             return this.strength;
         }
 
-        public ResourceLocation getTexture() {
+        public Identifier getTexture() {
             return this.texture;
         }
 
-        public ResourceLocation getFurTexture() {
+        public Identifier getFurTexture() {
             return this.fur_texture;
         }
 

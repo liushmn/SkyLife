@@ -5,7 +5,7 @@ import de.crafty.lifecompat.util.FluidUnitConverter;
 import de.crafty.skylife.registry.FluidRegistry;
 import de.crafty.skylife.registry.ItemRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -62,10 +62,10 @@ public class ItemMeltingConfig extends AbstractSkyLifeConfig {
         this.meltingResults.clear();
 
         this.data().keySet().forEach(itemId -> {
-            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(itemId));
+            Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(itemId));
 
             JsonObject resultJson = this.data().getAsJsonObject(itemId);
-            Fluid fluid = BuiltInRegistries.FLUID.getValue(ResourceLocation.parse(resultJson.get("fluid").getAsString()));
+            Fluid fluid = BuiltInRegistries.FLUID.getValue(Identifier.parse(resultJson.get("fluid").getAsString()));
             int amount = resultJson.get("amount").getAsInt();
             int meltingTime = resultJson.get("meltingTime").getAsInt();
             this.meltingResults.put(item, new MeltingResult(fluid, amount, meltingTime));

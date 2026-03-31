@@ -7,7 +7,7 @@ import de.crafty.skylife.registry.ItemRegistry;
 import java.util.*;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ToolMaterial;
@@ -67,11 +67,11 @@ public class HammerConfig extends AbstractSkyLifeConfig {
 
             blockGroup.forEach(e1 -> {
                 String id = e1.getAsString();
-                blocks.add(BuiltInRegistries.BLOCK.getValue(ResourceLocation.tryParse(id)));
+                blocks.add(BuiltInRegistries.BLOCK.getValue(Identifier.tryParse(id)));
             });
             outputs.forEach(e1 -> {
                 JsonObject output = e1.getAsJsonObject();
-                Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.tryParse(output.get("item").getAsString()));
+                Item item = BuiltInRegistries.ITEM.getValue(Identifier.tryParse(output.get("item").getAsString()));
                 float chance = output.get("chance").getAsFloat();
                 int min = output.get("min").getAsInt();
                 int max = output.get("max").getAsInt();

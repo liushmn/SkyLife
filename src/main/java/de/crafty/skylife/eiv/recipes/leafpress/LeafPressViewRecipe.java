@@ -1,10 +1,10 @@
 package de.crafty.skylife.eiv.recipes.leafpress;
 
-import de.crafty.eiv.api.recipe.IEivRecipeViewType;
-import de.crafty.eiv.api.recipe.IEivViewRecipe;
-import de.crafty.eiv.extra.FluidStack;
-import de.crafty.eiv.recipe.inventory.RecipeViewMenu;
-import de.crafty.eiv.recipe.inventory.SlotContent;
+import de.crafty.eiv.common.api.recipe.IEivRecipeViewType;
+import de.crafty.eiv.common.api.recipe.IEivViewRecipe;
+import de.crafty.eiv.common.extra.FluidStack;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewMenu;
+import de.crafty.eiv.common.recipe.inventory.SlotContent;
 import de.crafty.skylife.registry.BlockRegistry;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;

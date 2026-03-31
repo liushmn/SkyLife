@@ -5,7 +5,7 @@ import de.crafty.skylife.block.fluid.ObsidianFluid;
 import de.crafty.skylife.block.fluid.OilFluid;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -14,7 +14,7 @@ import java.util.LinkedHashMap;
 
 public class FluidRegistry {
 
-    private static final LinkedHashMap<ResourceLocation, Fluid> FLUIDS = new LinkedHashMap<>();
+    private static final LinkedHashMap<Identifier, Fluid> FLUIDS = new LinkedHashMap<>();
 
     public static final FlowingFluid MOLTEN_OBSIDIAN_FLOWING = register("flowing_molten_obsidian", new ObsidianFluid.Flowing());
     public static final FlowingFluid MOLTEN_OBSIDIAN = register("molten_obsidian", new ObsidianFluid.Source());
@@ -24,7 +24,7 @@ public class FluidRegistry {
 
 
     private static <T extends Fluid> T register(String id, T fluid){
-        FLUIDS.put(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id), fluid);
+        FLUIDS.put(Identifier.fromNamespaceAndPath(SkyLife.MODID, id), fluid);
         return fluid;
     }
 

@@ -1,21 +1,21 @@
 package de.crafty.skylife.eiv.recipes.hammering;
 
-import de.crafty.eiv.api.recipe.IEivServerModRecipe;
-import de.crafty.eiv.api.recipe.ModRecipeType;
-import de.crafty.eiv.recipe.util.EivTagUtil;
+import de.crafty.eiv.common.api.recipe.EivRecipeType;
+import de.crafty.eiv.common.api.recipe.IEivServerRecipe;
+import de.crafty.eiv.common.recipe.util.EivTagUtil;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.config.HammerConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
 import java.util.List;
 
-public class HammeringServerRecipe implements IEivServerModRecipe {
+public class HammeringServerRecipe implements IEivServerRecipe {
 
-    public static final ModRecipeType<HammeringServerRecipe> TYPE = ModRecipeType.register(
-            ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "hammering"),
+    public static final EivRecipeType<HammeringServerRecipe> TYPE = EivRecipeType.register(
+            Identifier.fromNamespaceAndPath(SkyLife.MODID, "hammering"),
             () -> new HammeringServerRecipe(List.of(), List.of())
     );
 
@@ -68,7 +68,7 @@ public class HammeringServerRecipe implements IEivServerModRecipe {
     }
 
     @Override
-    public ModRecipeType<? extends IEivServerModRecipe> getRecipeType() {
+    public EivRecipeType<? extends IEivServerRecipe> getRecipeType() {
         return TYPE;
     }
 }

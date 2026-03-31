@@ -1,19 +1,19 @@
 package de.crafty.skylife.eiv.recipes.melting;
 
-import de.crafty.eiv.BuiltInEivIntegration;
-import de.crafty.eiv.api.recipe.IEivRecipeViewType;
-import de.crafty.eiv.api.recipe.IEivViewRecipe;
-import de.crafty.eiv.extra.FluidStack;
-import de.crafty.eiv.recipe.inventory.RecipeViewMenu;
-import de.crafty.eiv.recipe.inventory.RecipeViewScreen;
-import de.crafty.eiv.recipe.inventory.SlotContent;
-import de.crafty.eiv.recipe.rendering.AnimationTicker;
+import de.crafty.eiv.common.api.recipe.IEivRecipeViewType;
+import de.crafty.eiv.common.api.recipe.IEivViewRecipe;
+import de.crafty.eiv.common.builtin.BuiltInEivIntegration;
+import de.crafty.eiv.common.extra.FluidStack;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewMenu;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewScreen;
+import de.crafty.eiv.common.recipe.inventory.SlotContent;
+import de.crafty.eiv.common.recipe.rendering.AnimationTicker;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.blockentities.MeltingBlockEntity;
 import de.crafty.skylife.config.BlockMeltingConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 
@@ -32,7 +32,7 @@ public class BlockMeltingViewRecipe implements IEivViewRecipe {
         this.moltenLiquid = SlotContent.of(new FluidStack(moltenLiquid));
 
         int duration = (int) (MeltingBlockEntity.BASE_MELTING_TIME / (4.0F * heatSource.heatEfficiency()));
-        this.meltingTicker = AnimationTicker.create(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "melting_ticker_" + duration), duration);
+        this.meltingTicker = AnimationTicker.create(Identifier.fromNamespaceAndPath(SkyLife.MODID, "melting_ticker_" + duration), duration);
     }
 
     @Override

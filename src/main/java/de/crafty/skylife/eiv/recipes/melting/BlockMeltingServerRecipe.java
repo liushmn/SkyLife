@@ -1,23 +1,23 @@
 package de.crafty.skylife.eiv.recipes.melting;
 
 import com.google.gson.JsonParser;
-import de.crafty.eiv.api.recipe.IEivServerModRecipe;
-import de.crafty.eiv.api.recipe.ModRecipeType;
-import de.crafty.eiv.recipe.util.EivTagUtil;
+import de.crafty.eiv.common.api.recipe.EivRecipeType;
+import de.crafty.eiv.common.api.recipe.IEivServerRecipe;
+import de.crafty.eiv.common.recipe.util.EivTagUtil;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.config.BlockMeltingConfig;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 
 import java.util.List;
 
-public class BlockMeltingServerRecipe implements IEivServerModRecipe {
+public class BlockMeltingServerRecipe implements IEivServerRecipe {
 
-    public static final ModRecipeType<BlockMeltingServerRecipe> TYPE = ModRecipeType.register(
-            ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "block_melting"),
+    public static final EivRecipeType<BlockMeltingServerRecipe> TYPE = EivRecipeType.register(
+            Identifier.fromNamespaceAndPath(SkyLife.MODID, "block_melting"),
             () -> new BlockMeltingServerRecipe(null, null, null)
     );
 
@@ -80,7 +80,7 @@ public class BlockMeltingServerRecipe implements IEivServerModRecipe {
     }
 
     @Override
-    public ModRecipeType<? extends IEivServerModRecipe> getRecipeType() {
+    public EivRecipeType<? extends IEivServerRecipe> getRecipeType() {
         return TYPE;
     }
 }

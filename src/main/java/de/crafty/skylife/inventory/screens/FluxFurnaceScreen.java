@@ -10,13 +10,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 @Environment(EnvType.CLIENT)
 public class FluxFurnaceScreen extends AbstractEnergyContainerScreen<FluxFurnaceMenu> {
 
-    public static final ResourceLocation FLUX_FURNACE_LOCATION = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/container/flux_furnace.png");
+    public static final Identifier FLUX_FURNACE_LOCATION = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/container/flux_furnace.png");
 
     public FluxFurnaceScreen(FluxFurnaceMenu abstractContainerMenu, Inventory inventory, Component component) {
         super(abstractContainerMenu, inventory, component);

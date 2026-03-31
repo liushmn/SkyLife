@@ -8,7 +8,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -18,13 +18,13 @@ import java.util.function.Supplier;
 
 public class StructureRegistry {
 
-    private static final LinkedHashMap<ResourceLocation, StructureType<?>> STRUCTURES = new LinkedHashMap<>();
+    private static final LinkedHashMap<Identifier, StructureType<?>> STRUCTURES = new LinkedHashMap<>();
 
 
     public static final StructureType<ResourceIslandStructure> RESOURCE_ISLAND = register("resource_island", ResourceIslandStructure.CODEC);
 
     private static <S extends Structure> StructureType<S> register(String id, MapCodec<S> codec){
-        STRUCTURES.put(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id), () -> (MapCodec<Structure>) codec);
+        STRUCTURES.put(Identifier.fromNamespaceAndPath(SkyLife.MODID, id), () -> (MapCodec<Structure>) codec);
         return () -> codec;
     }
 
@@ -37,12 +37,12 @@ public class StructureRegistry {
 
     public static class Pieces {
 
-        private static final LinkedHashMap<ResourceLocation, StructurePieceType> PIECES = new LinkedHashMap<>();
+        private static final LinkedHashMap<Identifier, StructurePieceType> PIECES = new LinkedHashMap<>();
 
         public static final StructurePieceType RESOURCE_ISLAND = register("resource_island", ResourceIslandPiece::new);
 
         private static StructurePieceType register(String id, StructurePieceType.StructureTemplateType piece) {
-            PIECES.put(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id), piece);
+            PIECES.put(Identifier.fromNamespaceAndPath(SkyLife.MODID, id), piece);
             return piece;
         }
 

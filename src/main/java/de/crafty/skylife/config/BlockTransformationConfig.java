@@ -16,7 +16,7 @@ import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -54,19 +54,19 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
     private void decodeTransformations() {
         LinkedHashMap<Item, List<BlockTransformation>> blockTransformations = new LinkedHashMap<>();
         this.data().keySet().forEach(itemid -> {
-            Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.tryParse(itemid));
+            Item item = BuiltInRegistries.ITEM.getValue(Identifier.tryParse(itemid));
             List<BlockTransformation> transformations = new ArrayList<>();
 
             this.data().getAsJsonArray(itemid).forEach(e -> {
                 JsonObject transformation = e.getAsJsonObject();
 
-                Block block = BuiltInRegistries.BLOCK.getValue(ResourceLocation.tryParse(transformation.get("block").getAsString()));
+                Block block = BuiltInRegistries.BLOCK.getValue(Identifier.tryParse(transformation.get("block").getAsString()));
                 BlockState result = BlockState.CODEC.decode(JsonOps.INSTANCE, transformation.get("result").getAsJsonObject()).getOrThrow().getFirst();
                 List<TransformCondition> conditions = new ArrayList<>();
                 transformation.getAsJsonArray("conditions").forEach(e1 -> {
                     conditions.add(TransformCondition.decodeCondition(e1.getAsJsonObject()));
                 });
-                SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(ResourceLocation.tryParse(transformation.get("sound").getAsString()));
+                SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.tryParse(transformation.get("sound").getAsString()));
                 ItemStack remainder = transformation.get("remainder").getAsJsonObject().isEmpty() ? ItemStack.EMPTY : ItemStack.CODEC.decode(JsonOps.INSTANCE, transformation.get("remainder").getAsJsonObject()).getOrThrow().getFirst();
                 ItemStack representable = transformation.has("representable") ? ItemStack.CODEC.decode(JsonOps.INSTANCE, transformation.getAsJsonObject("representable")).getOrThrow().getFirst() : null;
                 transformations.add(new BlockTransformation(block, result, conditions, sound, remainder, representable));
@@ -379,7 +379,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
 
         @Override
         void decode(JsonObject encoded) {
-            this.type = BuiltInRegistries.ENTITY_TYPE.getValue(ResourceLocation.tryParse(encoded.get("mobType").getAsString()));
+            this.type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.tryParse(encoded.get("mobType").getAsString()));
         }
 
         @Override

@@ -1,19 +1,20 @@
 package de.crafty.skylife.eiv.recipes.item_melting;
 
-import de.crafty.eiv.BuiltInEivIntegration;
-import de.crafty.eiv.api.recipe.IEivRecipeViewType;
-import de.crafty.eiv.api.recipe.IEivViewRecipe;
-import de.crafty.eiv.extra.FluidStack;
-import de.crafty.eiv.recipe.inventory.RecipeViewMenu;
-import de.crafty.eiv.recipe.inventory.RecipeViewScreen;
-import de.crafty.eiv.recipe.inventory.SlotContent;
-import de.crafty.eiv.recipe.rendering.AnimationTicker;
+
+import de.crafty.eiv.common.api.recipe.IEivRecipeViewType;
+import de.crafty.eiv.common.api.recipe.IEivViewRecipe;
+
+import de.crafty.eiv.common.extra.FluidStack;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewMenu;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewScreen;
+import de.crafty.eiv.common.recipe.inventory.SlotContent;
+import de.crafty.eiv.common.recipe.rendering.AnimationTicker;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.config.ItemMeltingConfig;
 import de.crafty.skylife.eiv.EivIntegration;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 import java.util.List;
@@ -31,7 +32,7 @@ public class ItemMeltingViewRecipe implements IEivViewRecipe {
 
         this.meltingResult = result;
 
-        this.meltingAnimationTicker = AnimationTicker.create(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "item_melting_ticker"), 75);
+        this.meltingAnimationTicker = AnimationTicker.create(Identifier.fromNamespaceAndPath(SkyLife.MODID, "item_melting_ticker"), 75);
     }
 
     @Override

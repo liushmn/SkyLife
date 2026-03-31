@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedRandomList;
@@ -40,8 +40,8 @@ import java.util.Optional;
 
 public class ResourceIslandStructure extends Structure {
 
-    private static final ResourceLocation DEFAULT_TEMPLATE = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "resource_island/default");
-    private static final ResourceLocation ORE_TEMPLATE = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "resource_island/ore");
+    private static final Identifier DEFAULT_TEMPLATE = Identifier.fromNamespaceAndPath(SkyLife.MODID, "resource_island/default");
+    private static final Identifier ORE_TEMPLATE = Identifier.fromNamespaceAndPath(SkyLife.MODID, "resource_island/ore");
 
     public static final RandomBlockProvider NULL = randomSource -> null;
     public static final RandomBlockProvider GRASS_BLOCK = randomSource -> Blocks.GRASS_BLOCK.defaultBlockState();
@@ -309,9 +309,9 @@ public class ResourceIslandStructure extends Structure {
         final RandomBlockProvider topBlock, bottomBlock, fillerBlock;
         final BlockState depthBlock;
         final IslandDecorator decorator;
-        final ResourceLocation templateLocation;
+        final Identifier templateLocation;
 
-        ResourceType(RandomBlockProvider topBlock, BlockState depthBlock, RandomBlockProvider bottomBlock, RandomBlockProvider fillerBlock, IslandDecorator decorator, ResourceLocation templateLocation) {
+        ResourceType(RandomBlockProvider topBlock, BlockState depthBlock, RandomBlockProvider bottomBlock, RandomBlockProvider fillerBlock, IslandDecorator decorator, Identifier templateLocation) {
             this.topBlock = topBlock;
             this.bottomBlock = bottomBlock;
             this.fillerBlock = fillerBlock;

@@ -1,18 +1,18 @@
 package de.crafty.skylife.eiv.recipes.transformation;
 
-import de.crafty.eiv.api.recipe.IEivServerModRecipe;
-import de.crafty.eiv.api.recipe.ModRecipeType;
-import de.crafty.eiv.recipe.util.EivTagUtil;
+import de.crafty.eiv.common.api.recipe.EivRecipeType;
+import de.crafty.eiv.common.api.recipe.IEivServerRecipe;
+import de.crafty.eiv.common.recipe.util.EivTagUtil;
 import de.crafty.skylife.SkyLife;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
-public class BlockTransformationServerRecipe implements IEivServerModRecipe {
+public class BlockTransformationServerRecipe implements IEivServerRecipe {
 
-    public static final ModRecipeType<BlockTransformationServerRecipe> TYPE = ModRecipeType.register(
-            ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "block_transformation"),
+    public static final EivRecipeType<BlockTransformationServerRecipe> TYPE = EivRecipeType.register(
+            Identifier.fromNamespaceAndPath(SkyLife.MODID, "block_transformation"),
             () -> new BlockTransformationServerRecipe(null, ItemStack.EMPTY, null)
     );
 
@@ -57,7 +57,7 @@ public class BlockTransformationServerRecipe implements IEivServerModRecipe {
     }
 
     @Override
-    public ModRecipeType<? extends IEivServerModRecipe> getRecipeType() {
+    public EivRecipeType<? extends IEivServerRecipe> getRecipeType() {
         return TYPE;
     }
 }

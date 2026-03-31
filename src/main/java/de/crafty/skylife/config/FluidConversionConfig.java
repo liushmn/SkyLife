@@ -9,7 +9,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
@@ -67,12 +67,12 @@ public class FluidConversionConfig extends AbstractSkyLifeConfig {
     private void decodeConversions() {
         LinkedHashMap<Item, List<FluidDrop>> conversions = new LinkedHashMap<>();
         this.data().keySet().forEach(inputId -> {
-            Item input = BuiltInRegistries.ITEM.getValue(ResourceLocation.tryParse(inputId));
+            Item input = BuiltInRegistries.ITEM.getValue(Identifier.tryParse(inputId));
             List<FluidDrop> drops = new LinkedList<>();
             this.data().getAsJsonArray(inputId).forEach(element -> {
                 JsonObject singleConfig = element.getAsJsonObject();
-                Fluid requiredFluid = BuiltInRegistries.FLUID.getValue(ResourceLocation.tryParse(singleConfig.get("requiredFluid").getAsString()));
-                Item output = BuiltInRegistries.ITEM.getValue(ResourceLocation.tryParse(singleConfig.get("output").getAsString()));
+                Fluid requiredFluid = BuiltInRegistries.FLUID.getValue(Identifier.tryParse(singleConfig.get("requiredFluid").getAsString()));
+                Item output = BuiltInRegistries.ITEM.getValue(Identifier.tryParse(singleConfig.get("output").getAsString()));
                 float chance = singleConfig.get("chance").getAsFloat();
                 int min = singleConfig.get("min").getAsInt();
                 int max = singleConfig.get("max").getAsInt();

@@ -8,13 +8,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 @Environment(EnvType.CLIENT)
 public class BlockBreakerScreen extends AbstractEnergyContainerScreen<BlockBreakerMenu> {
 
-    private static final ResourceLocation BLOCK_BREAKER_LOCATION = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/container/block_breaker.png");
+    private static final Identifier BLOCK_BREAKER_LOCATION = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/container/block_breaker.png");
 
     private int toolAnimTick = 0;
 

@@ -1,12 +1,12 @@
 package de.crafty.skylife.eiv.recipes.sheeps;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import de.crafty.eiv.api.recipe.IEivRecipeViewType;
-import de.crafty.eiv.api.recipe.IEivViewRecipe;
-import de.crafty.eiv.recipe.inventory.RecipeViewMenu;
-import de.crafty.eiv.recipe.inventory.RecipeViewScreen;
-import de.crafty.eiv.recipe.inventory.SlotContent;
-import de.crafty.eiv.recipe.rendering.AnimationTicker;
+import de.crafty.eiv.common.api.recipe.IEivRecipeViewType;
+import de.crafty.eiv.common.api.recipe.IEivViewRecipe;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewMenu;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewScreen;
+import de.crafty.eiv.common.recipe.inventory.SlotContent;
+import de.crafty.eiv.common.recipe.rendering.AnimationTicker;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.eiv.EivIntegration;
 import de.crafty.skylife.entity.ResourceSheepEntity;
@@ -17,7 +17,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.text.DecimalFormat;
 import java.util.List;
@@ -35,7 +35,7 @@ public class ResourceSheepViewRecipe implements IEivViewRecipe {
         this.wheat = SlotContent.of(sheepType.getBait());
         this.drop = SlotContent.of(sheepType.getResource());
 
-        this.heartTicker = AnimationTicker.create(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "sheep_heart_ticker"), 75);
+        this.heartTicker = AnimationTicker.create(Identifier.fromNamespaceAndPath(SkyLife.MODID, "sheep_heart_ticker"), 75);
     }
 
     @Override

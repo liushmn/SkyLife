@@ -14,7 +14,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -30,8 +30,8 @@ import java.util.function.Function;
 
 public class BlockRegistry {
 
-    private static final LinkedHashMap<ResourceLocation, Block> BLOCK_LIST = new LinkedHashMap<>();
-    private static final LinkedHashMap<ResourceLocation, Item> BLOCK_ITEM_LIST = new LinkedHashMap<>();
+    private static final LinkedHashMap<Identifier, Block> BLOCK_LIST = new LinkedHashMap<>();
+    private static final LinkedHashMap<Identifier, Item> BLOCK_ITEM_LIST = new LinkedHashMap<>();
     private static final LinkedHashMap<Block, MeltingBlock> MELTING_BLOCK_LIST = new LinkedHashMap<>();
 
     public static final Block LEAF_PRESS = registerDefault("leaf_press", LeafPressBlock::new, BlockBehaviour.Properties.of().sound(SoundType.WOOD).isRedstoneConductor(Blocks::never).strength(2.0F));
@@ -90,7 +90,7 @@ public class BlockRegistry {
 
 
     private static <T extends Block> T registerBlock(String id, Function<BlockBehaviour.Properties, T> blockFactory, BlockBehaviour.Properties properties) {
-        ResourceLocation location = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id);
+        Identifier location = Identifier.fromNamespaceAndPath(SkyLife.MODID, id);
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, location);
         T block = blockFactory.apply(properties.setId(key));
         BLOCK_LIST.put(location, block);
@@ -108,10 +108,10 @@ public class BlockRegistry {
 
 
     private static void registerBlockItem(String id, Function<Item.Properties, BlockItem> itemFactory, Item.Properties properties) {
-        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id));
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SkyLife.MODID, id));
         BlockItem blockItem = itemFactory.apply(properties.setId(key));
 
-        BLOCK_ITEM_LIST.put(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id), blockItem);
+        BLOCK_ITEM_LIST.put(Identifier.fromNamespaceAndPath(SkyLife.MODID, id), blockItem);
         Registry.register(BuiltInRegistries.ITEM, key, blockItem);
     }
 

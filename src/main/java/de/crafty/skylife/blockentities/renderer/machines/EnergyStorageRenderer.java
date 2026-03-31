@@ -18,16 +18,16 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.awt.*;
 
 public class EnergyStorageRenderer extends SimpleEnergyBlockRenderer<SkyLifeEnergyStorageBlockEntity> {
 
-    public static final ResourceLocation LOW_CORE_TEXTURE = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/energy_storage/energy_core_low.png");
-    public static final ResourceLocation MEDIUM_CORE_TEXTURE = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/energy_storage/energy_core_medium.png");
-    public static final ResourceLocation HIGH_CORE_TEXTURE = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/energy_storage/energy_core_high.png");
+    public static final Identifier LOW_CORE_TEXTURE = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/energy_storage/energy_core_low.png");
+    public static final Identifier MEDIUM_CORE_TEXTURE = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/energy_storage/energy_core_medium.png");
+    public static final Identifier HIGH_CORE_TEXTURE = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/energy_storage/energy_core_high.png");
 
     private final ModelPart coreModel;
 
@@ -80,7 +80,7 @@ public class EnergyStorageRenderer extends SimpleEnergyBlockRenderer<SkyLifeEner
 
     }
 
-    private ResourceLocation getStorageSpecificTexture(SkyLifeEnergyStorageBlockEntity blockEntity) {
+    private Identifier getStorageSpecificTexture(SkyLifeEnergyStorageBlockEntity blockEntity) {
         return switch (blockEntity.getTier()) {
             case LOW -> LOW_CORE_TEXTURE;
             case MEDIUM -> MEDIUM_CORE_TEXTURE;

@@ -1,18 +1,19 @@
 package de.crafty.skylife.eiv.recipes.loot_gem;
 
-import de.crafty.eiv.api.recipe.IEivRecipeViewType;
-import de.crafty.eiv.recipe.inventory.RecipeViewMenu;
+
+import de.crafty.eiv.common.api.recipe.IEivRecipeViewType;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewMenu;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.registry.ItemRegistry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 public class LootGemViewType implements IEivRecipeViewType {
 
     public static final LootGemViewType INSTANCE = new LootGemViewType();
 
-    private static final ResourceLocation GEM_LOCATION = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/view/loot_gem.png");
+    private static final Identifier GEM_LOCATION = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/view/loot_gem.png");
 
     @Override
     public Component getDisplayName() {
@@ -30,7 +31,7 @@ public class LootGemViewType implements IEivRecipeViewType {
     }
 
     @Override
-    public ResourceLocation getGuiTexture() {
+    public Identifier getGuiTexture() {
         return GEM_LOCATION;
     }
 
@@ -57,8 +58,8 @@ public class LootGemViewType implements IEivRecipeViewType {
     }
 
     @Override
-    public ResourceLocation getId() {
-        return ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "loot_gem");
+    public Identifier getId() {
+        return Identifier.fromNamespaceAndPath(SkyLife.MODID, "loot_gem");
     }
 
     @Override

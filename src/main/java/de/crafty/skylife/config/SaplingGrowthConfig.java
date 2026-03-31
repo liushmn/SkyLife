@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import de.crafty.skylife.config.AbstractSkyLifeConfig;
 import java.util.LinkedList;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
 public class SaplingGrowthConfig extends AbstractSkyLifeConfig {
@@ -63,7 +63,7 @@ public class SaplingGrowthConfig extends AbstractSkyLifeConfig {
 
         JsonArray excluded = this.data().getAsJsonArray("excludedSaplings");
         excluded.forEach(id -> {
-            excludedSaplings.add(BuiltInRegistries.BLOCK.getValue(ResourceLocation.tryParse(id.getAsString())));
+            excludedSaplings.add(BuiltInRegistries.BLOCK.getValue(Identifier.tryParse(id.getAsString())));
         });
         this.excludedSaplings = excludedSaplings;
     }

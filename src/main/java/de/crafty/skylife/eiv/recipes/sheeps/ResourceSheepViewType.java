@@ -1,10 +1,10 @@
 package de.crafty.skylife.eiv.recipes.sheeps;
 
-import de.crafty.eiv.api.recipe.IEivRecipeViewType;
-import de.crafty.eiv.recipe.inventory.RecipeViewMenu;
+import de.crafty.eiv.common.api.recipe.IEivRecipeViewType;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewMenu;
 import de.crafty.skylife.SkyLife;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -14,7 +14,7 @@ public class ResourceSheepViewType implements IEivRecipeViewType {
 
     public static final ResourceSheepViewType INSTANCE = new ResourceSheepViewType();
 
-    private static final ResourceLocation SHEEP_LOCATION = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/view/sheeps.png");
+    private static final Identifier SHEEP_LOCATION = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/view/sheeps.png");
 
     @Override
     public Component getDisplayName() {
@@ -32,7 +32,7 @@ public class ResourceSheepViewType implements IEivRecipeViewType {
     }
 
     @Override
-    public ResourceLocation getGuiTexture() {
+    public Identifier getGuiTexture() {
         return SHEEP_LOCATION;
     }
 
@@ -53,8 +53,8 @@ public class ResourceSheepViewType implements IEivRecipeViewType {
     }
 
     @Override
-    public ResourceLocation getId() {
-        return ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "resource_sheeps");
+    public Identifier getId() {
+        return Identifier.fromNamespaceAndPath(SkyLife.MODID, "resource_sheeps");
     }
 
     @Override

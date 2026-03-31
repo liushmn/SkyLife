@@ -1,12 +1,13 @@
 package de.crafty.skylife.eiv.recipes.oil_processing;
 
-import de.crafty.eiv.api.recipe.IEivRecipeViewType;
-import de.crafty.eiv.recipe.inventory.RecipeViewMenu;
+
+import de.crafty.eiv.common.api.recipe.IEivRecipeViewType;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewMenu;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.registry.BlockRegistry;
 import de.crafty.skylife.registry.ItemRegistry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
@@ -15,7 +16,7 @@ public class OilProcessingViewType implements IEivRecipeViewType {
 
     public static final OilProcessingViewType INSTANCE = new OilProcessingViewType();
 
-    private static final ResourceLocation PROCESSING_LOCATION = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/view/oil_processing.png");
+    private static final Identifier PROCESSING_LOCATION = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/view/oil_processing.png");
 
     @Override
     public Component getDisplayName() {
@@ -33,7 +34,7 @@ public class OilProcessingViewType implements IEivRecipeViewType {
     }
 
     @Override
-    public ResourceLocation getGuiTexture() {
+    public Identifier getGuiTexture() {
         return PROCESSING_LOCATION;
     }
 
@@ -57,8 +58,8 @@ public class OilProcessingViewType implements IEivRecipeViewType {
     }
 
     @Override
-    public ResourceLocation getId() {
-        return ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "oil_processing");
+    public Identifier getId() {
+        return Identifier.fromNamespaceAndPath(SkyLife.MODID, "oil_processing");
     }
 
     @Override

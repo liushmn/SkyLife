@@ -7,12 +7,12 @@ import java.util.function.Function;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.TriState;
 
 public class SkyLifeRenderLayers {
 
-    public static final Function<ResourceLocation, RenderType> TEXTURE3DCONTEXT = Util.memoize(
+    public static final Function<Identifier, RenderType> TEXTURE3DCONTEXT = Util.memoize(
             texture -> RenderType.create(
                     "text",
                     DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,

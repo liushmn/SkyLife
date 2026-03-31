@@ -10,7 +10,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -51,7 +51,7 @@ public class ResourceIslandPiece extends TemplateStructurePiece {
     private boolean checkedSheep = false;
     private boolean spawnSheeps = false;
 
-    public ResourceIslandPiece(ResourceIslandStructure.ResourceType resourceType, RandomSource randomSource, StructureTemplateManager structureTemplateManager, ResourceLocation resourceLocation, Rotation rotation, BlockPos blockPos) {
+    public ResourceIslandPiece(ResourceIslandStructure.ResourceType resourceType, RandomSource randomSource, StructureTemplateManager structureTemplateManager, Identifier resourceLocation, Rotation rotation, BlockPos blockPos) {
         super(StructureRegistry.Pieces.RESOURCE_ISLAND, 0, structureTemplateManager, resourceLocation, resourceLocation.toString(), new StructurePlaceSettings().setMirror(Mirror.NONE).setRotation(rotation).setRotationPivot(new BlockPos(0, 0, 0)).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK), blockPos);
 
         this.resourceType = resourceType;

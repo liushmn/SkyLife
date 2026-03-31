@@ -13,7 +13,7 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 import net.fabricmc.fabric.impl.object.builder.ExtendedBlockEntityType;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -23,7 +23,7 @@ import java.util.Set;
 
 public class BlockEntityRegistry {
 
-    private final LinkedHashMap<ResourceLocation, BlockEntityType<? extends BlockEntity>> BLOCK_ENTITIES = new LinkedHashMap<>();
+    private final LinkedHashMap<Identifier, BlockEntityType<? extends BlockEntity>> BLOCK_ENTITIES = new LinkedHashMap<>();
 
     public static final BlockEntityType<LeafPressBlockEntity> LEAF_PRESS = FabricBlockEntityTypeBuilder.create(LeafPressBlockEntity::new, BlockRegistry.LEAF_PRESS).build();
     public static final BlockEntityType<GraveStoneBlockEntity> GRAVE_STONE = FabricBlockEntityTypeBuilder.create(GraveStoneBlockEntity::new, BlockRegistry.GRAVE_STONE).build();
@@ -59,31 +59,31 @@ public class BlockEntityRegistry {
 
 
     public static void perform(){
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "leaf_press"), LEAF_PRESS);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "grave_stone"), GRAVE_STONE);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "end_portal_core"), END_PORTAL_CORE);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "magical_workbench"), MAGICAL_WORKBENCH);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "melting_block"), MELTING_BLOCK);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "leaf_press"), LEAF_PRESS);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "grave_stone"), GRAVE_STONE);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "end_portal_core"), END_PORTAL_CORE);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "magical_workbench"), MAGICAL_WORKBENCH);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "melting_block"), MELTING_BLOCK);
 
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "briquette_generator"), BRIQUETTE_GENERATOR);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "solar_panel"), SOLAR_PANEL);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "block_breaker"), BLOCK_BREAKER);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "flux_furnace"), FLUX_FURNACE);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "block_melter"), BLOCK_MELTER);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "fluid_pump"), FLUID_PUMP);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "solid_fluid_merger"), SOLID_FLUID_MERGER);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "oil_processor"), OIL_PROCESSOR);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "briquette_generator"), BRIQUETTE_GENERATOR);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "solar_panel"), SOLAR_PANEL);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "block_breaker"), BLOCK_BREAKER);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "flux_furnace"), FLUX_FURNACE);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "block_melter"), BLOCK_MELTER);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "fluid_pump"), FLUID_PUMP);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "solid_fluid_merger"), SOLID_FLUID_MERGER);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "oil_processor"), OIL_PROCESSOR);
 
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "lc_vp_storage"), LC_VP_STORAGE);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "mc_vp_storage"), MC_VP_STORAGE);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "hc_vp_storage"), HC_VP_STORAGE);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "lc_vp_storage"), LC_VP_STORAGE);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "mc_vp_storage"), MC_VP_STORAGE);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "hc_vp_storage"), HC_VP_STORAGE);
 
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "basic_energy_cable"), BASIC_ENERGY_CABLE);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "improved_energy_cable"), IMPROVED_ENERGY_CABLE);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "advanced_energy_cable"), ADVANCED_ENERGY_CABLE);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "basic_energy_cable"), BASIC_ENERGY_CABLE);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "improved_energy_cable"), IMPROVED_ENERGY_CABLE);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "advanced_energy_cable"), ADVANCED_ENERGY_CABLE);
 
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "basic_fluid_storage"), BASIC_FLUID_STORAGE);
-        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "basic_fluid_pipe"), BASIC_FLUID_PIPE);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "basic_fluid_storage"), BASIC_FLUID_STORAGE);
+        Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath(SkyLife.MODID, "basic_fluid_pipe"), BASIC_FLUID_PIPE);
 
 
 

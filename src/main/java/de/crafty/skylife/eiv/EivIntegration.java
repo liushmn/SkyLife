@@ -1,7 +1,8 @@
 package de.crafty.skylife.eiv;
 
-import de.crafty.eiv.api.IExtendedItemViewIntegration;
-import de.crafty.eiv.api.recipe.ItemViewRecipes;
+import de.crafty.eiv.common.api.IExtendedItemViewIntegration;
+import de.crafty.eiv.common.api.recipe.ItemView;
+import de.crafty.eiv.common.recipe.ItemViewRecipes;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.block.LeafPressBlock;
 import de.crafty.skylife.config.HammerConfig;
@@ -27,7 +28,7 @@ import de.crafty.skylife.eiv.recipes.transformation.BlockTransformationViewRecip
 import de.crafty.skylife.entity.ResourceSheepEntity;
 import de.crafty.skylife.item.LootGemItem;
 import de.crafty.skylife.registry.BlockRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
@@ -39,12 +40,12 @@ import java.util.List;
 public class EivIntegration implements IExtendedItemViewIntegration {
 
 
-    public static final ResourceLocation SKYLIFE_VIEW_ICONS = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/skylife_view_icons.png");
+    public static final Identifier SKYLIFE_VIEW_ICONS = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/skylife_view_icons.png");
 
     @Override
     public void onIntegrationInitialize() {
 
-        ItemViewRecipes.INSTANCE.addModRecipeProvider(list -> {
+        ItemView.addRecipeProvider(list -> {
 
             HashMap<List<HammerConfig.HammerDrop>, List<Block>> groups = new HashMap<>();
 
@@ -64,7 +65,7 @@ public class EivIntegration implements IExtendedItemViewIntegration {
 
         });
 
-        ItemViewRecipes.INSTANCE.addModRecipeProvider(list -> {
+        ItemView.addRecipeProvider(list -> {
 
             SkyLifeConfigs.FLUID_CONVERSION.getConversions().forEach((input, fluidDrops) -> {
                 list.add(new FluidConversionServerRecipe(input, fluidDrops));
@@ -72,11 +73,11 @@ public class EivIntegration implements IExtendedItemViewIntegration {
 
         });
 
-        ItemViewRecipes.INSTANCE.addModRecipeProvider(list -> {
+        ItemView.addRecipeProvider(list -> {
             list.add(new LeafPressServerRecipe(LeafPressBlock.VALID_LEAVES, 0.25f, new ItemStack(BlockRegistry.DRIED_LEAVES)));
         });
 
-        ItemViewRecipes.INSTANCE.addModRecipeProvider(list -> {
+        ItemView.addRecipeProvider(list -> {
 
             SkyLifeConfigs.BLOCK_MELTING.getMeltables().forEach((meltable, meltingRecipe) -> {
                 meltingRecipe.heatSources().forEach(heatSource -> {
@@ -86,7 +87,7 @@ public class EivIntegration implements IExtendedItemViewIntegration {
 
         });
 
-        ItemViewRecipes.INSTANCE.addModRecipeProvider(list -> {
+        ItemView.addRecipeProvider(list -> {
 
             SkyLifeConfigs.ITEM_MELTING.getMeltingResults().forEach((meltable, meltingResult) -> {
                 list.add(new ItemMeltingServerRecipe(meltable, meltingResult));
@@ -94,7 +95,7 @@ public class EivIntegration implements IExtendedItemViewIntegration {
 
         });
 
-        ItemViewRecipes.INSTANCE.addModRecipeProvider(list -> {
+        ItemView.addRecipeProvider(list -> {
 
             list.add(new OilProcessingServerRecipe(
                     SkyLifeConfigs.OIL_PROCESSING.getNoPI_requiredLiquid(),
@@ -109,13 +110,13 @@ public class EivIntegration implements IExtendedItemViewIntegration {
 
         });
 
-        ItemViewRecipes.INSTANCE.addModRecipeProvider(list -> {
+        ItemView.addRecipeProvider(list -> {
             for (ResourceSheepEntity.Type type : ResourceSheepEntity.Type.values()) {
                 list.add(new ResourceSheepServerRecipe(type));
             }
         });
 
-        ItemViewRecipes.INSTANCE.addModRecipeProvider(list -> {
+        ItemView.addRecipeProvider(list -> {
 
             SkyLifeConfigs.BLOCK_TRANSFORMATION.getTransformations().forEach((converter, blockTransformations) -> {
                 blockTransformations.forEach(blockTransformation -> {
@@ -125,7 +126,7 @@ public class EivIntegration implements IExtendedItemViewIntegration {
 
         });
 
-        ItemViewRecipes.INSTANCE.addModRecipeProvider(list -> {
+        ItemView.addRecipeProvider(list -> {
 
             SkyLifeConfigs.LOOT_GEM.getGems().forEach((item, lootContent) -> {
                 list.add(new LootGemServerRecipe(item, lootContent));
@@ -134,12 +135,12 @@ public class EivIntegration implements IExtendedItemViewIntegration {
         });
 
 
-        ItemViewRecipes.INSTANCE.registerModRecipeWrapper(HammeringServerRecipe.TYPE, iEivServerModRecipe -> {
+        ItemView.registerRecipeWrapper(HammeringServerRecipe.TYPE, iEivServerModRecipe -> {
             HammeringServerRecipe recipe = (HammeringServerRecipe) iEivServerModRecipe;
             return List.of(new HammeringViewRecipe(recipe.getBlocks(), recipe.getHammerDrops()));
         });
 
-        ItemViewRecipes.INSTANCE.registerModRecipeWrapper(FluidConversionServerRecipe.TYPE, iEivServerModRecipe -> {
+        ItemView.registerRecipeWrapper(FluidConversionServerRecipe.TYPE, iEivServerModRecipe -> {
             FluidConversionServerRecipe recipe = (FluidConversionServerRecipe) iEivServerModRecipe;
             List<FluidConversionViewRecipe> viewRecipes = new ArrayList<>();
 
@@ -160,42 +161,42 @@ public class EivIntegration implements IExtendedItemViewIntegration {
             return viewRecipes;
         });
 
-        ItemViewRecipes.INSTANCE.registerModRecipeWrapper(LeafPressServerRecipe.TYPE, iEivServerModRecipe -> {
+        ItemView.registerRecipeWrapper(LeafPressServerRecipe.TYPE, iEivServerModRecipe -> {
             LeafPressServerRecipe recipe = (LeafPressServerRecipe) iEivServerModRecipe;
 
             return List.of(new LeafPressViewRecipe(recipe.getInputs(), recipe.getAmount(), recipe.getOutput()));
         });
 
-        ItemViewRecipes.INSTANCE.registerModRecipeWrapper(BlockMeltingServerRecipe.TYPE, iEivServerModRecipe -> {
+        ItemView.registerRecipeWrapper(BlockMeltingServerRecipe.TYPE, iEivServerModRecipe -> {
             BlockMeltingServerRecipe recipe = (BlockMeltingServerRecipe) iEivServerModRecipe;
             return List.of(new BlockMeltingViewRecipe(recipe.getMeltable(), recipe.getLiquid(), recipe.getHeatSource()));
         });
 
-        ItemViewRecipes.INSTANCE.registerModRecipeWrapper(ItemMeltingServerRecipe.TYPE, iEivServerModRecipe -> {
+        ItemView.registerRecipeWrapper(ItemMeltingServerRecipe.TYPE, iEivServerModRecipe -> {
             ItemMeltingServerRecipe recipe = (ItemMeltingServerRecipe) iEivServerModRecipe;
             return List.of(new ItemMeltingViewRecipe(recipe.getMeltable(), recipe.getMeltingResult()));
         });
 
-        ItemViewRecipes.INSTANCE.registerModRecipeWrapper(OilProcessingServerRecipe.TYPE, iEivServerModRecipe -> {
+        ItemView.registerRecipeWrapper(OilProcessingServerRecipe.TYPE, iEivServerModRecipe -> {
             OilProcessingServerRecipe recipe = (OilProcessingServerRecipe) iEivServerModRecipe;
 
             return List.of(new OilProcessingViewRecipe(recipe.getLiquidAmount(), recipe.getProcessingItem(), recipe.getResult(), recipe.getProcessingTime()));
 
         });
 
-        ItemViewRecipes.INSTANCE.registerModRecipeWrapper(ResourceSheepServerRecipe.TYPE, iEivServerModRecipe -> {
+        ItemView.registerRecipeWrapper(ResourceSheepServerRecipe.TYPE, iEivServerModRecipe -> {
             ResourceSheepServerRecipe recipe = (ResourceSheepServerRecipe) iEivServerModRecipe;
             return List.of(new ResourceSheepViewRecipe(recipe.getSheepType()));
         });
 
-        ItemViewRecipes.INSTANCE.registerModRecipeWrapper(BlockTransformationServerRecipe.TYPE, iEivServerModRecipe -> {
+        ItemView.registerRecipeWrapper(BlockTransformationServerRecipe.TYPE, iEivServerModRecipe -> {
             BlockTransformationServerRecipe recipe = (BlockTransformationServerRecipe) iEivServerModRecipe;
 
             return List.of(new BlockTransformationViewRecipe(recipe.getBase(), recipe.getConverter(), recipe.getResult()));
 
         });
 
-        ItemViewRecipes.INSTANCE.registerModRecipeWrapper(LootGemServerRecipe.TYPE, iEivServerModRecipe -> {
+        ItemView.registerRecipeWrapper(LootGemServerRecipe.TYPE, iEivServerModRecipe -> {
             LootGemServerRecipe recipe = (LootGemServerRecipe) iEivServerModRecipe;
             List<LootGemViewRecipe> viewRecipes = new ArrayList<>();
 

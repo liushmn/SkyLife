@@ -1,5 +1,5 @@
 plugins {
-	id 'fabric-loom' version '1.7-SNAPSHOT'
+	id 'net.fabricmc.fabric-loom' version '1.15-SNAPSHOT'
 	id 'maven-publish'
 	id "com.modrinth.minotaur" version "2.+"
 
@@ -43,7 +43,7 @@ repositories {
 }
 
 loom {
-	accessWidenerPath = file("src/main/resources/skylife.accesswidener")
+	accessWidenerPath.set(file("src/main/resources/skylife.classtweaker"))
 
 }
 
@@ -51,11 +51,10 @@ loom {
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
 	// compile against the JEI API but do not include it at runtime
 	// at runtime, use the full JEI jar for Fabric
@@ -63,8 +62,8 @@ dependencies {
 
 	//LifeCompat
 	//modImplementation "maven.modrinth:lifecompat:1.0.0"
-	modImplementation "maven.modrinth:lifecompat:${project.lifecompat_version}+${project.minecraft_version}"
-	modImplementation "maven.modrinth:eiv:${project.eiv_version}+${project.minecraft_version}"
+	//implementation "maven.modrinth:lifecompat:${project.lifecompat_version}+1.21.4"
+	implementation "maven.modrinth:eiv:${project.eiv_version}+${project.minecraft_version}"
 	//modImplementation(files("libs/snowychristmas-1.0.0.jar"))
 
 }
@@ -78,7 +77,7 @@ processResources {
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
+	it.options.release = 25
 }
 
 java {
@@ -87,8 +86,8 @@ java {
 	// If you remove this line, sources will not be generated.
 	withSourcesJar()
 
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
 
 jar {
@@ -124,8 +123,8 @@ modrinth {
 	projectId = "53piQdTg" // This can be the project ID or the slug. Either will work!
 	versionNumber = String.valueOf(project.version) // You don't need to set this manually. Will fail if Modrinth has this version already
 	versionType = "release" // This is the default -- can also be `beta` or `alpha`
-	uploadFile = remapJar // With Loom, this MUST be set to `remapJar` instead of `jar`!
-	gameVersions = ["1.21.4"] // Must be an array, even with only one version
+	uploadFile = jar // With Loom, this MUST be set to `remapJar` instead of `jar`!
+	gameVersions = ["${minecraft_version}"] // Must be an array, even with only one version
 	loaders = ["fabric"] // Must also be an array - no need to specify this if you're using Loom or ForgeGradle
 	dependencies { // A special DSL for creating dependencies
 		// scope.type

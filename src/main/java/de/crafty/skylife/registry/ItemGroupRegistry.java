@@ -8,7 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,14 +17,14 @@ import java.util.HashMap;
 
 public class ItemGroupRegistry {
 
-    private static final HashMap<ResourceLocation, CreativeModeTab> GROUPS = new HashMap<>();
+    private static final HashMap<Identifier, CreativeModeTab> GROUPS = new HashMap<>();
     public static final ResourceKey<CreativeModeTab> SKYLIFE = registerItemGroup("skylife", Items.OAK_SAPLING);
 
 
     private static ResourceKey<CreativeModeTab> registerItemGroup(String id, Item display){
-        ResourceKey<CreativeModeTab> key = ResourceKey.create(Registries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id));
+        ResourceKey<CreativeModeTab> key = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(SkyLife.MODID, id));
         GROUPS.put(
-                ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id),
+                Identifier.fromNamespaceAndPath(SkyLife.MODID, id),
                 FabricItemGroup.builder()
                         .icon(() -> new ItemStack(display))
                         .title(Component.translatable(String.format("itemGroup.%s.%s", SkyLife.MODID, id)))

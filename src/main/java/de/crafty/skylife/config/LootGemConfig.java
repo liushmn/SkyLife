@@ -11,7 +11,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -103,7 +103,7 @@ public class LootGemConfig extends AbstractSkyLifeConfig {
         this.gems.clear();
 
         this.data().keySet().forEach(gemId -> {
-            Item gem = BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(gemId));
+            Item gem = BuiltInRegistries.ITEM.getValue(Identifier.parse(gemId));
 
             JsonArray lootArray = this.data().getAsJsonObject(gemId).getAsJsonArray("loot");
             List<LootGemItem.LootEntry> lootEntries = new ArrayList<>();

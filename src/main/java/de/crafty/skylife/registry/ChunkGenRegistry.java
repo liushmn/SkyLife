@@ -6,14 +6,14 @@ import de.crafty.skylife.world.chunkgen.SkyLifeChunkGenNether;
 import de.crafty.skylife.world.chunkgen.SkyLifeChunkGenOverworld;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class ChunkGenRegistry {
 
     public static void perform(){
-        Registry.register(BuiltInRegistries.CHUNK_GENERATOR, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "skylife_overworld"), SkyLifeChunkGenOverworld.CODEC);
-        Registry.register(BuiltInRegistries.CHUNK_GENERATOR, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "skylife_nether"), SkyLifeChunkGenNether.CODEC);
-        Registry.register(BuiltInRegistries.CHUNK_GENERATOR, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "skylife_end"), SkyLifeChunkGenEnd.CODEC);
+        Registry.register(BuiltInRegistries.CHUNK_GENERATOR, Identifier.fromNamespaceAndPath(SkyLife.MODID, "skylife_overworld"), SkyLifeChunkGenOverworld.CODEC);
+        Registry.register(BuiltInRegistries.CHUNK_GENERATOR, Identifier.fromNamespaceAndPath(SkyLife.MODID, "skylife_nether"), SkyLifeChunkGenNether.CODEC);
+        Registry.register(BuiltInRegistries.CHUNK_GENERATOR, Identifier.fromNamespaceAndPath(SkyLife.MODID, "skylife_end"), SkyLifeChunkGenEnd.CODEC);
 
     }
 

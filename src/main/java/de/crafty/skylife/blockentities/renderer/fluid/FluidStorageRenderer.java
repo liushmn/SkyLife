@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluids;
 
 import java.awt.*;
@@ -25,7 +25,7 @@ public class FluidStorageRenderer<T extends AbstractFluidContainerBlockEntity> i
 
 
     private final BlockRenderDispatcher blockRenderer;
-    private static final ResourceLocation LOCATION = ResourceLocation.fromNamespaceAndPath("minecraft", "block/water_still");
+    private static final Identifier LOCATION = Identifier.fromNamespaceAndPath("minecraft", "block/water_still");
 
     public FluidStorageRenderer(BlockEntityRendererProvider.Context ctx) {
         this.blockRenderer = ctx.getBlockRenderDispatcher();

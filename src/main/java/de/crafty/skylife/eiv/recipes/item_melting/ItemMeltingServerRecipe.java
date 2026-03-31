@@ -1,19 +1,19 @@
 package de.crafty.skylife.eiv.recipes.item_melting;
 
-import de.crafty.eiv.api.recipe.IEivServerModRecipe;
-import de.crafty.eiv.api.recipe.ModRecipeType;
-import de.crafty.eiv.recipe.util.EivTagUtil;
+import de.crafty.eiv.common.api.recipe.EivRecipeType;
+import de.crafty.eiv.common.api.recipe.IEivServerRecipe;
+import de.crafty.eiv.common.recipe.util.EivTagUtil;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.config.ItemMeltingConfig;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluid;
 
-public class ItemMeltingServerRecipe implements IEivServerModRecipe {
+public class ItemMeltingServerRecipe implements IEivServerRecipe {
 
-    public static final ModRecipeType<ItemMeltingServerRecipe> TYPE = ModRecipeType.register(
-            ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "item_melting"),
+    public static final EivRecipeType<ItemMeltingServerRecipe> TYPE = EivRecipeType.register(
+            Identifier.fromNamespaceAndPath(SkyLife.MODID, "item_melting"),
             () -> new ItemMeltingServerRecipe(null, null)
     );
 
@@ -59,7 +59,7 @@ public class ItemMeltingServerRecipe implements IEivServerModRecipe {
     }
 
     @Override
-    public ModRecipeType<? extends IEivServerModRecipe> getRecipeType() {
+    public EivRecipeType<? extends IEivServerRecipe> getRecipeType() {
         return TYPE;
     }
 }

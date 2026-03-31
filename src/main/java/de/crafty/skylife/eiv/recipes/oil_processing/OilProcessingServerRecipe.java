@@ -1,17 +1,18 @@
 package de.crafty.skylife.eiv.recipes.oil_processing;
 
-import de.crafty.eiv.api.recipe.IEivServerModRecipe;
-import de.crafty.eiv.api.recipe.ModRecipeType;
-import de.crafty.eiv.recipe.util.EivTagUtil;
+
+import de.crafty.eiv.common.api.recipe.EivRecipeType;
+import de.crafty.eiv.common.api.recipe.IEivServerRecipe;
+import de.crafty.eiv.common.recipe.util.EivTagUtil;
 import de.crafty.skylife.SkyLife;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
-public class OilProcessingServerRecipe implements IEivServerModRecipe {
+public class OilProcessingServerRecipe implements IEivServerRecipe {
 
-    public static final ModRecipeType<OilProcessingServerRecipe> TYPE = ModRecipeType.register(
-            ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "oil_processing"),
+    public static final EivRecipeType<OilProcessingServerRecipe> TYPE = EivRecipeType.register(
+            Identifier.fromNamespaceAndPath(SkyLife.MODID, "oil_processing"),
             () -> new OilProcessingServerRecipe(0, ItemStack.EMPTY, ItemStack.EMPTY, 0)
     );
 
@@ -65,7 +66,7 @@ public class OilProcessingServerRecipe implements IEivServerModRecipe {
     }
 
     @Override
-    public ModRecipeType<? extends IEivServerModRecipe> getRecipeType() {
+    public EivRecipeType<? extends IEivServerRecipe> getRecipeType() {
         return TYPE;
     }
 }

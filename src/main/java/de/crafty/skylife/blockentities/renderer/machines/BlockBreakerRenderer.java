@@ -23,7 +23,7 @@ import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,12 +32,12 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BlockBreakerRenderer extends SimpleEnergyBlockRenderer<BlockBreakerBlockEntity> {
 
     //Static implementation for performance efficiency
-    public static final ResourceLocation WOOD = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/block_breaker/drill_wood.png");
-    public static final ResourceLocation STONE = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/block_breaker/drill_stone.png");
-    public static final ResourceLocation IRON = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/block_breaker/drill_iron.png");
-    public static final ResourceLocation GOLD = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/block_breaker/drill_gold.png");
-    public static final ResourceLocation DIAMOND = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/block_breaker/drill_diamond.png");
-    public static final ResourceLocation NETHERITE = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/block_breaker/drill_netherite.png");
+    public static final Identifier WOOD = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/block_breaker/drill_wood.png");
+    public static final Identifier STONE = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/block_breaker/drill_stone.png");
+    public static final Identifier IRON = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/block_breaker/drill_iron.png");
+    public static final Identifier GOLD = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/block_breaker/drill_gold.png");
+    public static final Identifier DIAMOND = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/block_breaker/drill_diamond.png");
+    public static final Identifier NETHERITE = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/machines/block_breaker/drill_netherite.png");
 
     private final ModelPart chain;
 
@@ -69,7 +69,7 @@ public class BlockBreakerRenderer extends SimpleEnergyBlockRenderer<BlockBreaker
         }
 
         float rotation = ((blockBreakerBlockEntity.getLevel().getGameTime() + partialTicks) % 180.0F);
-        ResourceLocation drill_texture = this.getToolTypeSpecificTexture(blockBreakerBlockEntity.getToolType());
+        Identifier drill_texture = this.getToolTypeSpecificTexture(blockBreakerBlockEntity.getToolType());
         if(drill_texture == null)
             return;
 
@@ -130,7 +130,7 @@ public class BlockBreakerRenderer extends SimpleEnergyBlockRenderer<BlockBreaker
     }
 
 
-    private ResourceLocation getToolTypeSpecificTexture(BlockBreakerBlockEntity.ToolType toolType) {
+    private Identifier getToolTypeSpecificTexture(BlockBreakerBlockEntity.ToolType toolType) {
         switch (toolType){
             case WOOD -> {
                 return WOOD;

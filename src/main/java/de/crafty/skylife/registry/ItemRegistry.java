@@ -8,7 +8,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.*;
@@ -22,7 +22,7 @@ import java.util.function.Function;
 
 public class ItemRegistry {
 
-    private static final LinkedHashMap<ResourceLocation, Item> ITEM_LIST = new LinkedHashMap<>();
+    private static final LinkedHashMap<Identifier, Item> ITEM_LIST = new LinkedHashMap<>();
     private static final LinkedList<Item> NO_GROUP = new LinkedList<>();
 
 
@@ -162,14 +162,14 @@ public class ItemRegistry {
     }
 
     private static <T extends Item> T register(String id, Function<Item.Properties, T> itemFactory, Item.Properties properties) {
-        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id));
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SkyLife.MODID, id));
 
         T item = itemFactory.apply(properties.setId(key));
         if (item instanceof BlockItem blockItem)
             blockItem.registerBlocks(Item.BY_BLOCK, item);
 
         Registry.register(BuiltInRegistries.ITEM, key, item);
-        ITEM_LIST.put(ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, id), item);
+        ITEM_LIST.put(Identifier.fromNamespaceAndPath(SkyLife.MODID, id), item);
 
         return item;
     }

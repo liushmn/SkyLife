@@ -1,15 +1,14 @@
 package de.crafty.skylife.eiv.recipes.loot_gem;
 
-import de.crafty.eiv.api.recipe.IEivRecipeViewType;
-import de.crafty.eiv.api.recipe.IEivViewRecipe;
-import de.crafty.eiv.recipe.inventory.RecipeViewMenu;
-import de.crafty.eiv.recipe.inventory.SlotContent;
+import de.crafty.eiv.common.api.recipe.IEivRecipeViewType;
+import de.crafty.eiv.common.api.recipe.IEivViewRecipe;
+import de.crafty.eiv.common.recipe.inventory.RecipeViewMenu;
+import de.crafty.eiv.common.recipe.inventory.SlotContent;
 import de.crafty.skylife.item.LootGemItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.random.WeightedRandom;
-import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.item.Item;
 
 import java.text.DecimalFormat;

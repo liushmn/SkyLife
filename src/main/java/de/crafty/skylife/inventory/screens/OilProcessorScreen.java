@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -20,11 +20,11 @@ import net.minecraft.world.level.material.Fluids;
 @Environment(EnvType.CLIENT)
 public class OilProcessorScreen extends AbstractEnergyContainerScreen<OilProcessorMenu> {
 
-    private static final ResourceLocation BURNING_LOCATION = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/container/oil_processor_burning.png");
-    private static final ResourceLocation PROCESSING_LOCATION = ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/container/oil_processor_processing.png");
+    private static final Identifier BURNING_LOCATION = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/container/oil_processor_burning.png");
+    private static final Identifier PROCESSING_LOCATION = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/gui/container/oil_processor_processing.png");
 
     //From Minecraft
-    private static final ResourceLocation LIT_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace("container/furnace/lit_progress");
+    private static final Identifier LIT_PROGRESS_SPRITE = Identifier.withDefaultNamespace("container/furnace/lit_progress");
 
     private int animTick = 0;
 

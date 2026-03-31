@@ -1,26 +1,23 @@
 package de.crafty.skylife.eiv.recipes.fluid_conversion;
 
-import com.mojang.serialization.DataResult;
-import de.crafty.eiv.api.recipe.IEivServerModRecipe;
-import de.crafty.eiv.api.recipe.ModRecipeType;
-import de.crafty.eiv.recipe.util.EivTagUtil;
+
+import de.crafty.eiv.common.api.recipe.EivRecipeType;
+import de.crafty.eiv.common.api.recipe.IEivServerRecipe;
+import de.crafty.eiv.common.recipe.util.EivTagUtil;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.config.FluidConversionConfig;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.material.Fluid;
+
 
 import java.util.List;
 
-public class FluidConversionServerRecipe implements IEivServerModRecipe {
+public class FluidConversionServerRecipe implements IEivServerRecipe {
 
-    public static final ModRecipeType<FluidConversionServerRecipe> TYPE = ModRecipeType.register(
-            ResourceLocation.fromNamespaceAndPath(SkyLife.MODID, "fluid_conversion"),
+    public static final EivRecipeType<FluidConversionServerRecipe> TYPE = EivRecipeType.register(
+            Identifier.fromNamespaceAndPath(SkyLife.MODID, "fluid_conversion"),
             () -> new FluidConversionServerRecipe(null, List.of())
     );
 
@@ -78,7 +75,7 @@ public class FluidConversionServerRecipe implements IEivServerModRecipe {
     }
 
     @Override
-    public ModRecipeType<? extends IEivServerModRecipe> getRecipeType() {
+    public EivRecipeType<? extends IEivServerRecipe> getRecipeType() {
         return TYPE;
     }
 }
