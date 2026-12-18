@@ -58,17 +58,17 @@ public class FluidConversionServerRecipe implements IEivServerRecipe {
     @Override
     public void loadFromTag(CompoundTag compoundTag) {
 
-        this.ingredient = EivTagUtil.itemFromString(compoundTag.getString("ingredient"));
+        this.ingredient = EivTagUtil.itemFromString(compoundTag.getStringOr("ingredient", ""));
 
         this.drops = EivTagUtil.readList(compoundTag, "drops", tag -> {
             return new FluidConversionConfig.FluidDrop(
-                    EivTagUtil.fluidFromString(tag.getString("requiredFluid")),
-                    EivTagUtil.itemFromString(tag.getString("output")),
-                    tag.getFloat("chance"),
-                    tag.getInt("min"),
-                    tag.getInt("max"),
-                    tag.getFloat("bonusChance"),
-                    tag.getBoolean("dropSeperate")
+                    EivTagUtil.fluidFromString(tag.getStringOr("requiredFluid", "")),
+                    EivTagUtil.itemFromString(tag.getStringOr("output", "")),
+                    tag.getFloatOr("chance", 0.0F),
+                    tag.getIntOr("min", 0),
+                    tag.getIntOr("max", 0),
+                    tag.getFloatOr("bonusChance", 0.0F),
+                    tag.getBooleanOr("dropSeperate", false)
             );
         });
 

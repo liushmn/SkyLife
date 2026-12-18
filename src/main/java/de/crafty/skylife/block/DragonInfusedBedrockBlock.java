@@ -4,21 +4,22 @@ import de.crafty.skylife.registry.BlockRegistry;
 import de.crafty.skylife.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 public class DragonInfusedBedrockBlock extends Block {
 
@@ -30,8 +31,16 @@ public class DragonInfusedBedrockBlock extends Block {
 
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if(player.getItemInHand(hand).getItem() != Items.NETHERITE_AXE || hit.getDirection() != Direction.UP)
+    protected @NonNull InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if(!(player.getItemInHand(hand).getItem() instanceof AxeItem))
+            return InteractionResult.PASS;
+
+        if(player.getItemInHand(hand).getItem() != Items.NETHERITE_AXE){
+            player.sendOverlayMessage(Component.translatable("skylife.dragon_artifact.toolNotStrongEnough"));
+            return InteractionResult.FAIL;
+        }
+
+        if(hit.getDirection() != Direction.UP)
             return InteractionResult.PASS;
 
         world.setBlock(pos, Blocks.BEDROCK.defaultBlockState(), 3);
@@ -40,7 +49,7 @@ public class DragonInfusedBedrockBlock extends Block {
         if(world.isClientSide()){
             world.addDestroyBlockEffect(pos, BlockRegistry.DRAGON_INFUSED_BEDROCK.defaultBlockState());
         }
-        stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+        stack.hurtAndBreak(1, player, hand);
         return InteractionResult.SUCCESS;
     }
 

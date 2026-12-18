@@ -9,8 +9,8 @@ import de.crafty.eiv.common.recipe.rendering.AnimationTicker;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.eiv.EivIntegration;
 import de.crafty.skylife.registry.FluidRegistry;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
@@ -63,14 +63,14 @@ public class OilProcessingViewRecipe implements IEivViewRecipe {
         return List.of(this.processingTicker);
     }
 
-    @Override
-    public void renderRecipe(RecipeViewScreen screen, GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
 
+    @Override
+    public void renderRecipe(RecipeViewScreen screen, RecipePosition recipePosition, GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTicks) {
         int progress = Math.round(this.processingTicker.getProgress() * 34);
         if(this.processingTicker.getDuration() <= 20)
             progress = Math.max(3, progress);
 
-        guiGraphics.blit(RenderType::guiTextured, EivIntegration.SKYLIFE_VIEW_ICONS, 8, 20, 30, 0, progress, 21, 128, 128);
-
+        guiGraphicsExtractor.blit(RenderPipelines.GUI_TEXTURED, EivIntegration.SKYLIFE_VIEW_ICONS, 8, 20, 30, 0, progress, 21, 128, 128);
     }
+
 }

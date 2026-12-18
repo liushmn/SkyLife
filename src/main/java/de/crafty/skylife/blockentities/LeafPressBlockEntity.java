@@ -1,6 +1,8 @@
 package de.crafty.skylife.blockentities;
 
 import de.crafty.skylife.registry.BlockEntityRegistry;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -33,21 +35,22 @@ public class LeafPressBlockEntity extends BlockEntity {
         this.setChanged();
     }
 
-    @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        super.loadAdditional(tag, registryLookup);
 
-        CompoundTag contentTag = tag.getCompound("content");
-        this.content = ItemStack.parseOptional(registryLookup, contentTag);
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+
+        output.store("content", ItemStack.OPTIONAL_CODEC, this.content);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        super.saveAdditional(tag, registryLookup);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
 
-        Tag contentTag = this.content.saveOptional(registryLookup);
-        tag.put("content", contentTag);
+        this.content =  input.read("content", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     }
+
+
 
     @Nullable
     @Override
@@ -57,9 +60,7 @@ public class LeafPressBlockEntity extends BlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registryLookup) {
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, registryLookup);
-        return tag;
+        return this.saveCustomOnly(registryLookup);
     }
 
 }

@@ -1,8 +1,8 @@
 package de.crafty.skylife.registry;
 
 import de.crafty.skylife.SkyLife;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -25,7 +25,7 @@ public class ItemGroupRegistry {
         ResourceKey<CreativeModeTab> key = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(SkyLife.MODID, id));
         GROUPS.put(
                 Identifier.fromNamespaceAndPath(SkyLife.MODID, id),
-                FabricItemGroup.builder()
+                FabricCreativeModeTab.builder()
                         .icon(() -> new ItemStack(display))
                         .title(Component.translatable(String.format("itemGroup.%s.%s", SkyLife.MODID, id)))
                         .build()
@@ -39,7 +39,7 @@ public class ItemGroupRegistry {
 
 
     public static void registerModItems(){
-        ItemGroupEvents.modifyEntriesEvent(ItemGroupRegistry.SKYLIFE).register(entries -> {
+        CreativeModeTabEvents.modifyOutputEvent(ItemGroupRegistry.SKYLIFE).register(entries -> {
             ItemRegistry.getItemList().forEach(entries::accept);
             BlockRegistry.getBlockList().stream().filter(block -> block.asItem() != Items.AIR).forEach(entries::accept);
         });

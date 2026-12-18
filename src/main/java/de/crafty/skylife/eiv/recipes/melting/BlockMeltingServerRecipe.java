@@ -9,6 +9,7 @@ import de.crafty.skylife.config.BlockMeltingConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 
@@ -57,7 +58,7 @@ public class BlockMeltingServerRecipe implements IEivServerRecipe {
         }));
 
         sourceTag.putFloat("efficiency", this.heatSource.heatEfficiency());
-        sourceTag.put("representable", EivTagUtil.encodeItemStack(this.heatSource.representable()));
+        sourceTag.put("representable", EivTagUtil.encodeItemStackOnServer(this.heatSource.representable().create()));
 
         compoundTag.put("heatSource", sourceTag);
     }
@@ -65,18 +66,21 @@ public class BlockMeltingServerRecipe implements IEivServerRecipe {
     @Override
     public void loadFromTag(CompoundTag compoundTag) {
 
-        this.meltable = EivTagUtil.blockFromString(compoundTag.getString("meltable"));
-        this.liquid = EivTagUtil.fluidFromString(compoundTag.getString("fluid"));
+        this.meltable = EivTagUtil.blockFromString(compoundTag.getStringOr("meltable", ""));
+        this.liquid = EivTagUtil.fluidFromString(compoundTag.getStringOr("fluid", ""));
 
-        CompoundTag sourceTag = compoundTag.getCompound("heatSource");
+        CompoundTag sourceTag = compoundTag.getCompoundOrEmpty("heatSource");
 
-        Block block = EivTagUtil.blockFromString(sourceTag.getString("heatBlock"));
+        Block block = EivTagUtil.blockFromString(sourceTag.getStringOr("heatBlock", ""));
         List<BlockMeltingConfig.BlockMeltingCondition> conditions = EivTagUtil.readList(sourceTag, "conditions", tag -> {
-           return BlockMeltingConfig.BlockMeltingCondition.decodeCondition(JsonParser.parseString(tag.getString("encoded")).getAsJsonObject());
+           return BlockMeltingConfig.BlockMeltingCondition.decodeCondition(JsonParser.parseString(tag.getStringOr("encoded", "")).getAsJsonObject());
         });
-        float efficiency = sourceTag.getFloat("efficiency");
-        ItemStack representable = EivTagUtil.decodeItemStack(sourceTag.getCompound("representable"));
-        this.heatSource = new BlockMeltingConfig.HeatSource(block, conditions, efficiency, representable);
+        float efficiency = sourceTag.getFloatOr("efficiency", 0.0F);
+        if(sourceTag.contains("representable")){
+            ItemStack representable = EivTagUtil.decodeItemStackOnClient(sourceTag.getCompoundOrEmpty("representable"));
+            this.heatSource = new BlockMeltingConfig.HeatSource(block, conditions, efficiency, ItemStackTemplate.fromNonEmptyStack(representable));
+        }
+
     }
 
     @Override

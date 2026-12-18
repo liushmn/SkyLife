@@ -10,14 +10,12 @@ import de.crafty.skylife.registry.StructureRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.MobSpawnSettings;
@@ -193,7 +191,7 @@ public class ResourceIslandStructure extends Structure {
             return;
 
         MobSpawnSettings mobSpawnSettings = worldGenLevel.getBiome(piece.getLocatorPosition()).value().getMobSettings();
-        WeightedRandomList<MobSpawnSettings.SpawnerData> availableCreatures = mobSpawnSettings.getMobs(MobCategory.CREATURE);
+        WeightedList<MobSpawnSettings.SpawnerData> availableCreatures = mobSpawnSettings.getMobs(MobCategory.CREATURE);
         if (availableCreatures.isEmpty())
             return;
 
@@ -207,7 +205,7 @@ public class ResourceIslandStructure extends Structure {
             SpawnGroupData spawnGroupData = null;
 
             int min = 1;
-            int max = Mth.clamp(spawnerData.maxCount, min, 3);
+            int max = Mth.clamp(spawnerData.maxCount(), min, 3);
 
             int amount = min + randomSource.nextInt(1 + max - min);
 
@@ -217,26 +215,26 @@ public class ResourceIslandStructure extends Structure {
                 for (int j = 0; !success && j < 4; j++) {
 
                     BlockPos spawnPos = topBlocks.get(randomSource.nextInt(topBlocks.size())).above();
-                    if (!spawnerData.type.canSummon())
+                    if (!spawnerData.type().canSummon())
                         break;
 
                     int tries = 0;
-                    while (!SpawnPlacements.isSpawnPositionOk(spawnerData.type, worldGenLevel, spawnPos) && tries < 5) {
+                    while (!SpawnPlacements.isSpawnPositionOk(spawnerData.type(), worldGenLevel, spawnPos) && tries < 5) {
                         spawnPos = topBlocks.get(randomSource.nextInt(topBlocks.size())).above();
                         tries++;
                     }
 
-                    if (!worldGenLevel.noCollision(spawnerData.type.getSpawnAABB(spawnPos.getX(), spawnPos.getY(), spawnPos.getZ())) || !SpawnPlacements.checkSpawnRules(spawnerData.type, worldGenLevel, EntitySpawnReason.STRUCTURE, spawnPos, worldGenLevel.getRandom())) {
+                    if (!worldGenLevel.noCollision(spawnerData.type().getSpawnAABB(spawnPos.getX(), spawnPos.getY(), spawnPos.getZ())) || !SpawnPlacements.checkSpawnRules(spawnerData.type(), worldGenLevel, EntitySpawnReason.STRUCTURE, spawnPos, worldGenLevel.getRandom())) {
                         continue;
                     }
 
 
-                    Entity entity = spawnerData.type.create(worldGenLevel.getLevel(), EntitySpawnReason.STRUCTURE);
+                    Entity entity = spawnerData.type().create(worldGenLevel.getLevel(), EntitySpawnReason.STRUCTURE);
 
                     if (entity == null)
                         continue;
 
-                    entity.moveTo(spawnPos.getX(), spawnPos.getY(), spawnPos.getZ(), randomSource.nextFloat() * 360.0F, 0.0F);
+                    entity.snapTo(spawnPos.getX(), spawnPos.getY(), spawnPos.getZ(), randomSource.nextFloat() * 360.0F, 0.0F);
                     if (entity instanceof Mob mob) {
                         if (mob.checkSpawnRules(worldGenLevel, EntitySpawnReason.STRUCTURE) && mob.checkSpawnObstruction(worldGenLevel)) {
                             spawnGroupData = mob.finalizeSpawn(worldGenLevel, worldGenLevel.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.STRUCTURE, spawnGroupData);
@@ -274,7 +272,7 @@ public class ResourceIslandStructure extends Structure {
             if (sheep == null)
                 return;
 
-            sheep.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D, randomSource.nextFloat() * 360.0F, 0.0F);
+            sheep.snapTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D, randomSource.nextFloat() * 360.0F, 0.0F);
             spawnGroupData = sheep.finalizeSpawn(worldGenLevel, worldGenLevel.getCurrentDifficultyAt(sheep.blockPosition()), EntitySpawnReason.STRUCTURE, spawnGroupData);
             worldGenLevel.addFreshEntityWithPassengers(sheep);
 

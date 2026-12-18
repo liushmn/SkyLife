@@ -42,7 +42,7 @@ public class BlockTransformationServerRecipe implements IEivServerRecipe {
     public void writeToTag(CompoundTag compoundTag) {
 
         compoundTag.putString("base", EivTagUtil.blockToString(this.base));
-        compoundTag.put("converter", EivTagUtil.encodeItemStack(this.converter));
+        compoundTag.put("converter", EivTagUtil.encodeItemStackOnServer(this.converter));
         compoundTag.putString("result", EivTagUtil.blockToString(this.result));
 
     }
@@ -50,9 +50,9 @@ public class BlockTransformationServerRecipe implements IEivServerRecipe {
     @Override
     public void loadFromTag(CompoundTag compoundTag) {
 
-        this.base = EivTagUtil.blockFromString(compoundTag.getString("base"));
-        this.converter = EivTagUtil.decodeItemStack(compoundTag.getCompound("converter"));
-        this.result = EivTagUtil.blockFromString(compoundTag.getString("result"));
+        this.base = EivTagUtil.blockFromString(compoundTag.getStringOr("base", ""));
+        this.converter = EivTagUtil.decodeItemStackOnClient(compoundTag.getCompoundOrEmpty("converter"));
+        this.result = EivTagUtil.blockFromString(compoundTag.getStringOr("result", ""));
 
     }
 

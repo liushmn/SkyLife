@@ -6,6 +6,7 @@ import de.crafty.skylife.SkyLife;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permissions;
 
 public class SkyLifeCommand {
 
@@ -18,7 +19,7 @@ public class SkyLifeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
                 Commands.literal("skylife")
-                        .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                        .requires(commandSourceStack -> commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
                         .then(Commands.literal("reloadConfigs").executes(SkyLifeCommand::reloadConfigs))
         );
     }

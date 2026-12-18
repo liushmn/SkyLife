@@ -1,0 +1,10 @@
+{
+  "values": [
+    "minecraft:copper_sword",
+    "minecraft:copper_pickaxe",
+    "minecraft:copper_axe",
+    "minecraft:copper_shovel",
+    "minecraft:copper_hoe",
+    "skylife:copper_hammer"
+  ]
+}

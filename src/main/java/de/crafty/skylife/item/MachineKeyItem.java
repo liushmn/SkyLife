@@ -10,11 +10,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class MachineKeyItem extends Item {
 
@@ -34,7 +36,7 @@ public class MachineKeyItem extends Item {
 
         if ((player.isCrouching() || player.isShiftKeyDown()) && level.getBlockEntity(pos) instanceof OilProcessorBlockEntity be){
             be.setProcessingMode(be.getProcessingMode() == OilProcessorBlockEntity.Mode.BURNING ? OilProcessorBlockEntity.Mode.PROCESSING : OilProcessorBlockEntity.Mode.BURNING);
-            player.displayClientMessage(Component.translatable("skylife.oil_processor.changedMode").withStyle(ChatFormatting.GRAY).append(": ").append(Component.literal(StringUtils.capitalize(be.getProcessingMode().name().toLowerCase())).withStyle(ChatFormatting.RED)), true);
+            player.sendOverlayMessage(Component.translatable("skylife.oil_processor.changedMode").withStyle(ChatFormatting.GRAY).append(": ").append(Component.literal(StringUtils.capitalize(be.getProcessingMode().name().toLowerCase())).withStyle(ChatFormatting.RED)));
             return InteractionResult.SUCCESS;
         }
 
@@ -42,10 +44,8 @@ public class MachineKeyItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack itemStack, TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
+    public void appendHoverText(ItemStack itemStack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag tooltipFlag) {
+        builder.accept(Component.translatable("skylife.machine_key.desc1").withStyle(ChatFormatting.GRAY));
+        builder.accept(Component.translatable("skylife.machine_key.desc2").withStyle(ChatFormatting.GRAY));    }
 
-        list.add(Component.translatable("skylife.machine_key.desc1").withStyle(ChatFormatting.GRAY));
-        list.add(Component.translatable("skylife.machine_key.desc2").withStyle(ChatFormatting.GRAY));
-
-    }
 }

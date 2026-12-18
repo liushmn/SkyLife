@@ -9,7 +9,9 @@ import de.crafty.skylife.util.ClassUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -79,10 +81,10 @@ public class BlockMeltingConfig extends AbstractSkyLifeConfig {
     }
 
     //Representable for JEI or other Recipe View mods
-    public record HeatSource(Block heatBlock, List<BlockMeltingCondition> conditions, float heatEfficiency, ItemStack representable) {
+    public record HeatSource(Block heatBlock, List<BlockMeltingCondition> conditions, float heatEfficiency, ItemStackTemplate representable) {
 
         private HeatSource(Block heatBlock, List<BlockMeltingCondition> conditions, float heatEfficiency) {
-            this(heatBlock, conditions, heatEfficiency, new ItemStack(heatBlock));
+            this(heatBlock, conditions, heatEfficiency, new ItemStackTemplate(heatBlock.asItem()));
         }
 
     }
@@ -111,7 +113,7 @@ public class BlockMeltingConfig extends AbstractSkyLifeConfig {
                 config.add("conditions", conditionConfig);
 
                 config.addProperty("heatEfficiency", heatSource.heatEfficiency());
-                config.add("representable", ItemStack.CODEC.encode(heatSource.representable(), JsonOps.INSTANCE, new JsonObject()).getOrThrow());
+                config.add("representable", ItemStackTemplate.CODEC.encode(heatSource.representable(), JsonOps.INSTANCE, new JsonObject()).getOrThrow());
                 heatSources.add(config);
             });
             recipeJson.add("validHeatSources", heatSources);
@@ -143,7 +145,7 @@ public class BlockMeltingConfig extends AbstractSkyLifeConfig {
                 });
 
                 float heatEfficiency = config.get("heatEfficiency").getAsFloat();
-                ItemStack representable = ItemStack.CODEC.decode(JsonOps.INSTANCE, config.getAsJsonObject("representable")).getOrThrow().getFirst();
+                ItemStackTemplate representable = ItemStackTemplate.CODEC.decode(JsonOps.INSTANCE, config.getAsJsonObject("representable")).getOrThrow().getFirst();
                 heatSources.add(new HeatSource(heatBlock, conditions, heatEfficiency, representable));
             });
             Fluid meltingResult = BuiltInRegistries.FLUID.getValue(Identifier.tryParse(this.data().getAsJsonObject(id).get("meltingResult").getAsString()));
@@ -157,28 +159,32 @@ public class BlockMeltingConfig extends AbstractSkyLifeConfig {
         this.registerMeltable(Blocks.COBBLESTONE, Fluids.LAVA, List.of(
                 new HeatSource(Blocks.TORCH, BlockMeltingCondition.empty(), 0.25F),
                 new HeatSource(Blocks.SOUL_TORCH, BlockMeltingCondition.empty(), 0.5F),
-                new HeatSource(Blocks.FIRE, BlockMeltingCondition.empty(), 0.75F, new ItemStack(Items.FLINT_AND_STEEL)),
+                new HeatSource(Blocks.FIRE, BlockMeltingCondition.empty(), 0.75F, template(Items.FLINT_AND_STEEL)),
                 new HeatSource(Blocks.CAMPFIRE, List.of(BlockMeltingCondition.state(CampfireBlock.LIT, true)), 1.0F),
-                new HeatSource(Blocks.SOUL_FIRE, BlockMeltingCondition.empty(), 1.5F, new ItemStack(Items.FLINT_AND_STEEL)),
+                new HeatSource(Blocks.SOUL_FIRE, BlockMeltingCondition.empty(), 1.5F, template(Items.FLINT_AND_STEEL)),
                 new HeatSource(Blocks.SOUL_CAMPFIRE, List.of(BlockMeltingCondition.state(CampfireBlock.LIT, true)), 2.5F),
-                new HeatSource(Blocks.LAVA, BlockMeltingCondition.empty(), 2.5F, new ItemStack(Items.LAVA_BUCKET))
+                new HeatSource(Blocks.LAVA, BlockMeltingCondition.empty(), 2.5F, template(Items.LAVA_BUCKET))
         ));
 
         this.registerMeltable(Blocks.STONE, Fluids.LAVA, List.of(
                 new HeatSource(Blocks.TORCH, BlockMeltingCondition.empty(), 0.25F),
                 new HeatSource(Blocks.SOUL_TORCH, BlockMeltingCondition.empty(), 0.5F),
-                new HeatSource(Blocks.FIRE, BlockMeltingCondition.empty(), 0.75F, new ItemStack(Items.FLINT_AND_STEEL)),
+                new HeatSource(Blocks.FIRE, BlockMeltingCondition.empty(), 0.75F, template(Items.FLINT_AND_STEEL)),
                 new HeatSource(Blocks.CAMPFIRE, List.of(BlockMeltingCondition.state(CampfireBlock.LIT, true)), 1.0F),
-                new HeatSource(Blocks.SOUL_FIRE, BlockMeltingCondition.empty(), 1.5F, new ItemStack(Items.FLINT_AND_STEEL)),
+                new HeatSource(Blocks.SOUL_FIRE, BlockMeltingCondition.empty(), 1.5F, template(Items.FLINT_AND_STEEL)),
                 new HeatSource(Blocks.SOUL_CAMPFIRE, List.of(BlockMeltingCondition.state(CampfireBlock.LIT, true)), 2.5F),
-                new HeatSource(Blocks.LAVA, BlockMeltingCondition.empty(), 2.5F, new ItemStack(Items.LAVA_BUCKET))
+                new HeatSource(Blocks.LAVA, BlockMeltingCondition.empty(), 2.5F, template(Items.LAVA_BUCKET))
         ));
 
         this.registerMeltable(Blocks.OBSIDIAN, FluidRegistry.MOLTEN_OBSIDIAN, List.of(
                 new HeatSource(Blocks.CAMPFIRE, List.of(BlockMeltingCondition.state(CampfireBlock.LIT, true)), 0.25F),
                 new HeatSource(Blocks.SOUL_CAMPFIRE, List.of(BlockMeltingCondition.state(CampfireBlock.LIT, true)), 0.5F),
-                new HeatSource(Blocks.LAVA, BlockMeltingCondition.empty(), 1.0F, new ItemStack(Items.LAVA_BUCKET))
+                new HeatSource(Blocks.LAVA, BlockMeltingCondition.empty(), 1.0F, template(Items.LAVA_BUCKET))
         ));
+    }
+
+    private static ItemStackTemplate template(Item item) {
+        return new ItemStackTemplate(item);
     }
 
     private void registerMeltable(Block meltable, Fluid meltingResult, List<HeatSource> heatSources) {

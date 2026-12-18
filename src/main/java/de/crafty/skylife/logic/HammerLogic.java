@@ -74,8 +74,10 @@ public class HammerLogic {
     }
 
     public static void handleEffects(ServerLevel serverWorld, @Nullable ServerPlayer serverPlayer, BlockPos blockPos, BlockState state) {
+
+        //TODO probably bring back sound sources
         if (serverPlayer != null)
-            serverPlayer.playNotifySound(state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 0.5F, 0.5F);
+            serverPlayer.playSound(state.getSoundType().getBreakSound(), 0.5F, 0.5F);
 
         int xParticles = 3;
         int yParticles = 3;

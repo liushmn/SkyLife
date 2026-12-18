@@ -20,6 +20,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -175,8 +176,8 @@ public class BriquetteGeneratorBlock extends BaseEnergyBlock implements WorldlyC
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
-        return blockState.getValue(WORKING) ? 15 : 0;
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        return state.getValue(WORKING) ? 15 : 0;
     }
 
     private boolean enflame(Level level, BlockPos blockPos, BlockState blockState) {
@@ -214,7 +215,7 @@ public class BriquetteGeneratorBlock extends BaseEnergyBlock implements WorldlyC
             if (!this.enflame(level, blockPos, blockState))
                 return InteractionResult.SUCCESS;
 
-            itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+            itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
             return InteractionResult.SUCCESS;
         }
         if (itemStack.is(Items.FIRE_CHARGE)) {
@@ -273,10 +274,9 @@ public class BriquetteGeneratorBlock extends BaseEnergyBlock implements WorldlyC
     }
 
     @Override
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
-        if (blockState.getValue(WORKING) && entity instanceof LivingEntity && !entity.fireImmune())
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+        if (state.getValue(WORKING) && entity instanceof LivingEntity && !entity.fireImmune())
             entity.hurt(level.damageSources().campfire(), 1.0F);
-
     }
 
     @Override

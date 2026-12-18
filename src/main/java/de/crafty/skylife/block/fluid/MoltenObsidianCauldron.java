@@ -4,8 +4,8 @@ import com.mojang.serialization.MapCodec;
 import de.crafty.lifecompat.api.fluid.FluidCompatibility;
 import de.crafty.skylife.registry.FluidRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,8 +35,9 @@ public class MoltenObsidianCauldron extends AbstractCauldronBlock {
     }
 
     @Override
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
-        if(this.isEntityInsideContent(blockState, blockPos, entity))
-            entity.makeStuckInBlock(blockState, new Vec3(0.5F, 0.5F, 0.5F));
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+        entity.makeStuckInBlock(state, new Vec3(0.5F, 0.5F, 0.5F));
     }
+
+
 }

@@ -32,7 +32,7 @@ public class ResourceSheepServerRecipe implements IEivServerRecipe {
 
     @Override
     public void loadFromTag(CompoundTag compoundTag) {
-        this.sheepType = ResourceSheepEntity.Type.valueOf(compoundTag.getString("sheepType").toUpperCase());
+        this.sheepType = ResourceSheepEntity.Type.valueOf(compoundTag.getStringOr("sheepType", "coal").toUpperCase());
     }
 
     @Override

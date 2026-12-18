@@ -1,40 +1,23 @@
 package de.crafty.skylife.structure.resource_island;
 
-import de.crafty.skylife.SkyLifeClient;
-import de.crafty.skylife.SkyLifeServer;
-import de.crafty.skylife.registry.EntityRegistry;
 import de.crafty.skylife.registry.StructureRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.SpawnPlacements;
-import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.ScatteredFeaturePiece;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
-import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
@@ -58,11 +41,11 @@ public class ResourceIslandPiece extends TemplateStructurePiece {
     }
 
     public ResourceIslandPiece(StructureTemplateManager templateManager, CompoundTag tag) {
-        super(StructureRegistry.Pieces.RESOURCE_ISLAND, tag, templateManager, resourceLocation -> new StructurePlaceSettings().setMirror(Mirror.NONE).setRotation(Rotation.valueOf(tag.getString("Rot"))).setRotationPivot(new BlockPos(0, 0, 0)).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK));
+        super(StructureRegistry.Pieces.RESOURCE_ISLAND, tag, templateManager, resourceLocation -> new StructurePlaceSettings().setMirror(Mirror.NONE).setRotation(Rotation.valueOf(tag.getStringOr("Rot", Rotation.NONE.name()))).setRotationPivot(new BlockPos(0, 0, 0)).addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK));
 
-        this.resourceType = ResourceIslandStructure.ResourceType.valueOf(tag.getString("resource_type").toUpperCase());
-        this.checkedSheep = tag.getBoolean("checkedSheep");
-        this.spawnSheeps = tag.getBoolean("spawnSheeps");
+        this.resourceType = ResourceIslandStructure.ResourceType.valueOf(tag.getStringOr("resource_type", ResourceIslandStructure.ResourceType.OAK.name()).toUpperCase());
+        this.checkedSheep = tag.getBooleanOr("checkedSheep", false);
+        this.spawnSheeps = tag.getBooleanOr("spawnSheeps", false);
     }
 
 

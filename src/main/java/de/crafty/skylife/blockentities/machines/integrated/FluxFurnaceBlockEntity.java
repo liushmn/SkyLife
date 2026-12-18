@@ -1,6 +1,7 @@
 package de.crafty.skylife.blockentities.machines.integrated;
 
 import de.crafty.lifecompat.api.energy.consumer.AbstractEnergyConsumer;
+import de.crafty.skylife.block.machines.IUpgradableMachine;
 import de.crafty.skylife.block.machines.integrated.FluidPumpBlock;
 import de.crafty.skylife.block.machines.integrated.FluxFurnaceBlock;
 import de.crafty.skylife.inventory.FluxFurnaceMenu;
@@ -9,6 +10,7 @@ import de.crafty.skylife.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -25,12 +27,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -103,32 +108,46 @@ public class FluxFurnaceBlockEntity extends AbstractEnergyConsumer implements Co
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
 
-        tag.putInt("smeltingProgress", this.smeltingProgress);
-        tag.putInt("smeltingTotalTime", this.smeltingTotalTime);
-        tag.putBoolean("performanceMode", this.performanceMode);
+        IUpgradableMachine<AbstractEnergyConsumer> machine = (IUpgradableMachine<AbstractEnergyConsumer>) state.getBlock();
 
-        ContainerHelper.saveAllItems(tag, this.items, provider);
+
+        Item currentUpgrade = machine.getCurrentUpgrade(state);
+        if (currentUpgrade != null)
+            Block.popResource(this.getLevel(), pos, new ItemStack(currentUpgrade));
     }
+
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.loadAdditional(compoundTag, provider);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
-        this.smeltingProgress = compoundTag.getInt("smeltingProgress");
-        this.smeltingTotalTime = compoundTag.getInt("smeltingTotalTime");
-        this.performanceMode = compoundTag.getBoolean("performanceMode");
 
-        ContainerHelper.loadAllItems(compoundTag, this.items, provider);
+        output.putInt("smeltingProgress", this.smeltingProgress);
+        output.putInt("smeltingTotalTime", this.smeltingTotalTime);
+        output.putBoolean("performanceMode", this.performanceMode);
+
+        ContainerHelper.saveAllItems(output, this.items);
     }
+
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+
+        this.smeltingProgress = input.getIntOr("smeltingProgress", 0);
+        this.smeltingTotalTime = input.getIntOr("smeltingTotalTime", 0);
+        this.performanceMode = input.getBooleanOr("performanceMode", false);
+
+        ContainerHelper.loadAllItems(input, this.items);
+    }
+
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag tag = super.getUpdateTag(provider);
-        this.saveAdditional(tag, provider);
-        return tag;
+        return this.saveCustomOnly(provider);
     }
 
     @Override
@@ -148,7 +167,7 @@ public class FluxFurnaceBlockEntity extends AbstractEnergyConsumer implements Co
     private ItemStack getRecipeResult() {
         SingleRecipeInput input = new SingleRecipeInput(this.getItem(0));
         Optional<? extends RecipeHolder<? extends AbstractCookingRecipe>> recipe = this.quickCheck.getRecipeFor(input, (ServerLevel) this.getLevel());
-        return recipe.map(recipeHolder -> recipeHolder.value().assemble(input, this.level.registryAccess())).orElse(ItemStack.EMPTY);
+        return recipe.map(recipeHolder -> recipeHolder.value().assemble(input)).orElse(ItemStack.EMPTY);
     }
 
     private int getRecipeSmeltingTime() {
@@ -207,12 +226,15 @@ public class FluxFurnaceBlockEntity extends AbstractEnergyConsumer implements Co
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
         builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.items));
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput dataComponentInput) {
-        dataComponentInput.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
+
     }
 
     @Override

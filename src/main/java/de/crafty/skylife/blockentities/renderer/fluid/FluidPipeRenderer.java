@@ -1,33 +1,37 @@
 package de.crafty.skylife.blockentities.renderer.fluid;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import de.crafty.lifecompat.api.fluid.logistic.pipe.AbstractFluidPipeBlockEntity;
 import de.crafty.lifecompat.api.fluid.logistic.pipe.BaseFluidPipeBlock;
 import de.crafty.skylife.SkyLife;
+import de.crafty.skylife.blockentities.renderer.state.fluid.FluidPipeRenderState;
 import de.crafty.skylife.registry.EntityRegistry;
 import de.crafty.skylife.util.RenderUtils;
-import net.fabricmc.fabric.impl.client.rendering.fluid.FluidRenderHandlerRegistryImpl;
+import de.crafty.skylife.util.SkyLifeRenderUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 import java.awt.*;
 import java.util.List;
 
-public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implements BlockEntityRenderer<T> {
+public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implements BlockEntityRenderer<T, FluidPipeRenderState> {
 
     private static final Identifier ARROWS = Identifier.fromNamespaceAndPath(SkyLife.MODID, "textures/entity/fluid/fluid_pipe_io_widgets.png");
 
@@ -42,112 +46,121 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
     }
 
     @Override
-    public void render(T pipe, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay) {
-        if (pipe.getLevel() == null)
-            return;
+    public FluidPipeRenderState createRenderState() {
+        return new FluidPipeRenderState();
+    }
 
-        BaseFluidPipeBlock.ConnectionState downState = BaseFluidPipeBlock.getConnectionStateForNeighbor(pipe.getLevel(), pipe.getBlockPos(), Direction.DOWN);
-        BaseFluidPipeBlock.ConnectionState upState = BaseFluidPipeBlock.getConnectionStateForNeighbor(pipe.getLevel(), pipe.getBlockPos(), Direction.UP);
+    @Override
+    public void extractRenderState(T blockEntity, FluidPipeRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
 
-        BaseFluidPipeBlock.ConnectionState northState = BaseFluidPipeBlock.getConnectionStateForNeighbor(pipe.getLevel(), pipe.getBlockPos(), Direction.NORTH);
-        BaseFluidPipeBlock.ConnectionState eastState = BaseFluidPipeBlock.getConnectionStateForNeighbor(pipe.getLevel(), pipe.getBlockPos(), Direction.EAST);
-        BaseFluidPipeBlock.ConnectionState southState = BaseFluidPipeBlock.getConnectionStateForNeighbor(pipe.getLevel(), pipe.getBlockPos(), Direction.SOUTH);
-        BaseFluidPipeBlock.ConnectionState westState = BaseFluidPipeBlock.getConnectionStateForNeighbor(pipe.getLevel(), pipe.getBlockPos(), Direction.WEST);
+        state.downState = blockEntity.hasLevel() ? BaseFluidPipeBlock.getConnectionStateForNeighbor(blockEntity.getLevel(), blockEntity.getBlockPos(), Direction.DOWN) : BaseFluidPipeBlock.ConnectionState.NONE;
+        state.upState = blockEntity.hasLevel() ? BaseFluidPipeBlock.getConnectionStateForNeighbor(blockEntity.getLevel(), blockEntity.getBlockPos(), Direction.UP) : BaseFluidPipeBlock.ConnectionState.NONE;
+
+        state.northState = blockEntity.hasLevel() ? BaseFluidPipeBlock.getConnectionStateForNeighbor(blockEntity.getLevel(), blockEntity.getBlockPos(), Direction.NORTH) : BaseFluidPipeBlock.ConnectionState.NONE;
+        state.eastState = blockEntity.hasLevel() ? BaseFluidPipeBlock.getConnectionStateForNeighbor(blockEntity.getLevel(), blockEntity.getBlockPos(), Direction.EAST) : BaseFluidPipeBlock.ConnectionState.NONE;
+        state.southState = blockEntity.hasLevel() ? BaseFluidPipeBlock.getConnectionStateForNeighbor(blockEntity.getLevel(), blockEntity.getBlockPos(), Direction.SOUTH) : BaseFluidPipeBlock.ConnectionState.NONE;
+        state.westState = blockEntity.hasLevel() ? BaseFluidPipeBlock.getConnectionStateForNeighbor(blockEntity.getLevel(), blockEntity.getBlockPos(), Direction.WEST) : BaseFluidPipeBlock.ConnectionState.NONE;
+
+        state.bufferedFluid = blockEntity.getBufferedFluid();
+
+
+        for(Direction dir : Direction.values()){
+            state.transferModes.put(dir, blockEntity.getTransferMode(dir));
+        }
+
+        state.tint = blockEntity.getBufferedFluid() == Fluids.WATER && Minecraft.getInstance().level != null ? new Color(BiomeColors.getAverageWaterColor(Minecraft.getInstance().level, blockEntity.getBlockPos())).getRGB() : -1;
+    }
+
+    @Override
+    public void submit(FluidPipeRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
 
 
         //TransferMode rendering ---------
-        if (upState == BaseFluidPipeBlock.ConnectionState.ATTACHED)
-            this.renderIOIconsUp(this.getModelForTransferMode(pipe.getTransferMode(Direction.UP), false), poseStack, multiBufferSource, light, overlay);
+        if (state.upState == BaseFluidPipeBlock.ConnectionState.ATTACHED)
+            this.renderIOIconsUp(this.getModelForTransferMode(state.transferModes.get(Direction.UP), false), poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY);
 
-        if (downState == BaseFluidPipeBlock.ConnectionState.ATTACHED)
-            this.renderIOIconsDown(this.getModelForTransferMode(pipe.getTransferMode(Direction.DOWN), true), poseStack, multiBufferSource, light, overlay);
+        if (state.downState == BaseFluidPipeBlock.ConnectionState.ATTACHED)
+            this.renderIOIconsDown(this.getModelForTransferMode(state.transferModes.get(Direction.DOWN), true), poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY);
 
-        if (eastState == BaseFluidPipeBlock.ConnectionState.ATTACHED)
-            this.renderIOIconsEast(pipe, poseStack, multiBufferSource, light, overlay);
+        if (state.eastState == BaseFluidPipeBlock.ConnectionState.ATTACHED)
+            this.renderIOIconsEast(state, poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY);
 
-        if (westState == BaseFluidPipeBlock.ConnectionState.ATTACHED)
-            this.renderIOIconsWest(pipe, poseStack, multiBufferSource, light, overlay);
+        if (state.westState == BaseFluidPipeBlock.ConnectionState.ATTACHED)
+            this.renderIOIconsWest(state, poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY);
 
-        if (northState == BaseFluidPipeBlock.ConnectionState.ATTACHED)
-            this.renderIOIconsNorth(pipe, poseStack, multiBufferSource, light, overlay);
+        if (state.northState == BaseFluidPipeBlock.ConnectionState.ATTACHED)
+            this.renderIOIconsNorth(state, poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY);
 
-        if (southState == BaseFluidPipeBlock.ConnectionState.ATTACHED)
-            this.renderIOIconsSouth(pipe, poseStack, multiBufferSource, light, overlay);
+        if (state.southState == BaseFluidPipeBlock.ConnectionState.ATTACHED)
+            this.renderIOIconsSouth(state, poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY);
 
-        if (pipe.getBufferedFluid() == Fluids.EMPTY)
+        if (state.bufferedFluid == Fluids.EMPTY)
             return;
 
 
-        TextureAtlasSprite spriteStill = FluidRenderHandlerRegistryImpl.INSTANCE.get(pipe.getBufferedFluid()).getFluidSprites(pipe.getLevel(), null, pipe.getBufferedFluid().defaultFluidState())[0];
-        int color = pipe.getBufferedFluid() == Fluids.WATER ? new Color(BiomeColors.getAverageWaterColor(pipe.getLevel(), pipe.getBlockPos())).getRGB() : -1;
-
+        TextureAtlasSprite spriteStill = SkyLifeRenderUtils.getStillFluidTexture(state.bufferedFluid);
         //Fluid Rendering ---------
+        this.renderCoreFluid(poseStack, submitNodeCollector, spriteStill, state.tint, state.lightCoords);
 
-        this.renderCoreFluid(poseStack, multiBufferSource.getBuffer(RenderType.translucent()), spriteStill, color, light);
+        if (state.downState != BaseFluidPipeBlock.ConnectionState.NONE)
+            this.renderFluidDown(poseStack, submitNodeCollector, spriteStill, state.tint, state.lightCoords);
 
-        if (downState != BaseFluidPipeBlock.ConnectionState.NONE)
-            this.renderFluidDown(poseStack, multiBufferSource.getBuffer(RenderType.translucent()), spriteStill, color, light);
+        if (state.upState != BaseFluidPipeBlock.ConnectionState.NONE)
+            this.renderFluidUp(poseStack, submitNodeCollector, spriteStill, state.tint, state.lightCoords);
 
-        if (upState != BaseFluidPipeBlock.ConnectionState.NONE)
-            this.renderFluidUp(poseStack, multiBufferSource.getBuffer(RenderType.translucent()), spriteStill, color, light);
+        if (state.northState != BaseFluidPipeBlock.ConnectionState.NONE)
+            this.renderFluidNorth(poseStack, submitNodeCollector, spriteStill, state.tint, state.lightCoords);
 
-        if (northState != BaseFluidPipeBlock.ConnectionState.NONE)
-            this.renderFluidNorth(poseStack, multiBufferSource.getBuffer(RenderType.translucent()), spriteStill, color, light);
+        if (state.southState != BaseFluidPipeBlock.ConnectionState.NONE)
+            this.renderFluidSouth(poseStack, submitNodeCollector, spriteStill, state.tint, state.lightCoords);
 
-        if (southState != BaseFluidPipeBlock.ConnectionState.NONE)
-            this.renderFluidSouth(poseStack, multiBufferSource.getBuffer(RenderType.translucent()), spriteStill, color, light);
+        if (state.eastState != BaseFluidPipeBlock.ConnectionState.NONE)
+            this.renderFluidEast(poseStack, submitNodeCollector, spriteStill, state.tint, state.lightCoords);
 
-        if (eastState != BaseFluidPipeBlock.ConnectionState.NONE)
-            this.renderFluidEast(poseStack, multiBufferSource.getBuffer(RenderType.translucent()), spriteStill, color, light);
-
-        if (westState != BaseFluidPipeBlock.ConnectionState.NONE)
-            this.renderFluidWest(poseStack, multiBufferSource.getBuffer(RenderType.translucent()), spriteStill, color, light);
+        if (state.westState != BaseFluidPipeBlock.ConnectionState.NONE)
+            this.renderFluidWest(poseStack, submitNodeCollector, spriteStill, state.tint, state.lightCoords);
     }
 
-    private void renderIOIconsUp(ModelPart model, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay) {
+    private void renderIOIconsUp(ModelPart model, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
 
         if (model == null)
             return;
-
-        VertexConsumer vC = multiBufferSource.getBuffer(RenderType.entityCutout(ARROWS));
 
         for (Direction side : List.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)) {
             poseStack.pushPose();
             this.translateByDirection(side, poseStack);
             poseStack.translate(px(6.0F), px(15.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            model.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(model, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
         }
     }
 
-    private void renderIOIconsDown(ModelPart model, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay) {
+    private void renderIOIconsDown(ModelPart model, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
 
         if (model == null)
             return;
 
-        VertexConsumer vC = multiBufferSource.getBuffer(RenderType.entityCutout(ARROWS));
 
         for (Direction side : List.of(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)) {
             poseStack.pushPose();
             this.translateByDirection(side, poseStack);
             poseStack.translate(px(6.0F), px(0.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            model.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(model, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
         }
     }
 
-    private void renderIOIconsEast(T pipe, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay) {
+    private void renderIOIconsEast(FluidPipeRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
 
-        ModelPart model = this.getModelForTransferMode(pipe.getTransferMode(Direction.EAST), false);
-        ModelPart modelReversed = this.getModelForTransferMode(pipe.getTransferMode(Direction.EAST), true);
+        ModelPart model = this.getModelForTransferMode(state.transferModes.get(Direction.EAST), false);
+        ModelPart modelReversed = this.getModelForTransferMode(state.transferModes.get(Direction.EAST), true);
 
 
-        if (pipe.getTransferMode(Direction.EAST) == AbstractFluidPipeBlockEntity.TransferMode.NONE)
+        if (state.transferModes.get(Direction.EAST) == AbstractFluidPipeBlockEntity.TransferMode.NONE)
             return;
-
-        VertexConsumer vC = multiBufferSource.getBuffer(RenderType.entityCutout(ARROWS));
 
         for (Direction side : List.of(Direction.SOUTH)) {
             poseStack.pushPose();
@@ -155,7 +168,7 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
             poseStack.rotateAround(Axis.ZP.rotationDegrees(90), 0.0F, 0.0F, 1.0F);
             poseStack.translate(px(6.0F), px(-1.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            model.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(model, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
 
         }
@@ -166,23 +179,22 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
             poseStack.rotateAround(Axis.ZP.rotationDegrees(90), 0.0F, 0.0F, 1.0F);
             poseStack.translate(px(6.0F), px(-16.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            modelReversed.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(modelReversed, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
         }
     }
 
-    private void renderIOIconsWest(T pipe, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay) {
+    private void renderIOIconsWest(FluidPipeRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
 
-        ModelPart model = this.getModelForTransferMode(pipe.getTransferMode(Direction.WEST), false);
-        ModelPart modelReversed = this.getModelForTransferMode(pipe.getTransferMode(Direction.WEST), true);
+        ModelPart model = this.getModelForTransferMode(state.transferModes.get(Direction.WEST), false);
+        ModelPart modelReversed = this.getModelForTransferMode(state.transferModes.get(Direction.WEST), true);
 
-        AbstractFluidPipeBlockEntity.TransferMode transferMode = pipe.getTransferMode(Direction.WEST);
+        AbstractFluidPipeBlockEntity.TransferMode transferMode = state.transferModes.get(Direction.WEST);
 
         if (transferMode == AbstractFluidPipeBlockEntity.TransferMode.NONE)
             return;
 
 
-        VertexConsumer vC = multiBufferSource.getBuffer(RenderType.entityCutout(ARROWS));
 
         for (Direction side : List.of(Direction.NORTH, Direction.DOWN, Direction.UP)) {
             poseStack.pushPose();
@@ -190,7 +202,7 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
             poseStack.rotateAround(Axis.ZP.rotationDegrees(90), 0.0F, 0.0F, 1.0F);
             poseStack.translate(px(6.0F), px(-1.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            model.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(model, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
 
         }
@@ -201,21 +213,20 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
             poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
             poseStack.translate(px(6.0F), px(-16.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            modelReversed.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(modelReversed, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
         }
     }
 
-    private void renderIOIconsNorth(T pipe, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay) {
+    private void renderIOIconsNorth(FluidPipeRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
 
-        ModelPart model = this.getModelForTransferMode(pipe.getTransferMode(Direction.NORTH), false);
-        ModelPart modelReversed = this.getModelForTransferMode(pipe.getTransferMode(Direction.NORTH), true);
+        ModelPart model = this.getModelForTransferMode(state.transferModes.get(Direction.NORTH), false);
+        ModelPart modelReversed = this.getModelForTransferMode(state.transferModes.get(Direction.NORTH), true);
 
 
-        if (pipe.getTransferMode(Direction.NORTH) == AbstractFluidPipeBlockEntity.TransferMode.NONE)
+        if (state.transferModes.get(Direction.NORTH) == AbstractFluidPipeBlockEntity.TransferMode.NONE)
             return;
 
-        VertexConsumer vC = multiBufferSource.getBuffer(RenderType.entityCutout(ARROWS));
 
         for (Direction side : List.of(Direction.WEST)) {
             poseStack.pushPose();
@@ -223,7 +234,7 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
             poseStack.mulPose(Axis.ZP.rotationDegrees(90));
             poseStack.translate(px(6.0F), px(-16.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            modelReversed.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(modelReversed, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
 
         }
@@ -234,7 +245,7 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
             poseStack.rotateAround(Axis.ZP.rotationDegrees(90), 0.0F, 0.0F, 1.0F);
             poseStack.translate(px(6.0F), px(-1.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            model.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(model, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
         }
 
@@ -244,7 +255,7 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
             //poseStack.rotateAround(Axis.ZP.rotationDegrees(90), 0.0F, 0.0F, 1.0F);
             poseStack.translate(px(6.0F), px(0.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            modelReversed.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(modelReversed, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
         }
 
@@ -254,21 +265,20 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
             //poseStack.rotateAround(Axis.ZP.rotationDegrees(90), 0.0F, 0.0F, 1.0F);
             poseStack.translate(px(6.0F), px(15.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            model.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(model, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
         }
     }
 
-    private void renderIOIconsSouth(T pipe, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay) {
+    private void renderIOIconsSouth(FluidPipeRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
 
-        ModelPart model = this.getModelForTransferMode(pipe.getTransferMode(Direction.SOUTH), false);
-        ModelPart modelReversed = this.getModelForTransferMode(pipe.getTransferMode(Direction.SOUTH), true);
+        ModelPart model = this.getModelForTransferMode(state.transferModes.get(Direction.SOUTH), false);
+        ModelPart modelReversed = this.getModelForTransferMode(state.transferModes.get(Direction.SOUTH), true);
 
 
-        if (pipe.getTransferMode(Direction.SOUTH) == AbstractFluidPipeBlockEntity.TransferMode.NONE)
+        if (state.transferModes.get(Direction.SOUTH) == AbstractFluidPipeBlockEntity.TransferMode.NONE)
             return;
 
-        VertexConsumer vC = multiBufferSource.getBuffer(RenderType.entityCutout(ARROWS));
 
         for (Direction side : List.of(Direction.WEST)) {
             poseStack.pushPose();
@@ -276,7 +286,7 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
             poseStack.mulPose(Axis.ZP.rotationDegrees(90));
             poseStack.translate(px(6.0F), px(-1.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            model.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(model, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
 
         }
@@ -287,7 +297,7 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
             poseStack.rotateAround(Axis.ZP.rotationDegrees(90), 0.0F, 0.0F, 1.0F);
             poseStack.translate(px(6.0F), px(-16.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            modelReversed.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(modelReversed, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
         }
 
@@ -297,7 +307,7 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
             //poseStack.rotateAround(Axis.ZP.rotationDegrees(90), 0.0F, 0.0F, 1.0F);
             poseStack.translate(px(6.0F), px(15.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            model.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(model, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
         }
 
@@ -307,7 +317,7 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
             //poseStack.rotateAround(Axis.ZP.rotationDegrees(90), 0.0F, 0.0F, 1.0F);
             poseStack.translate(px(6.0F), px(0.0F), px(4.0F - 0.001F));
             poseStack.scale(1.0F / 3.0F, 1.0F / 3.0F, 1.0F);
-            modelReversed.render(poseStack, vC, light, overlay);
+            submitNodeCollector.submitModelPart(modelReversed, poseStack, RenderTypes.entityCutout(ARROWS), light, overlay, null);
             poseStack.popPose();
         }
     }
@@ -348,11 +358,12 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
         };
     }
 
-    private void renderCoreFluid(PoseStack poseStack, VertexConsumer vC, TextureAtlasSprite sprite, int color, int light) {
+    private void renderCoreFluid(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TextureAtlasSprite sprite, int color, int light) {
         //Top
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.UP,
                 px(6.0F),
@@ -370,8 +381,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //Down
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.DOWN,
                 px(6.0F),
@@ -389,8 +401,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //North
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.NORTH,
                 px(6.0F),
@@ -408,8 +421,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //East
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.EAST,
                 px(10.5F),
@@ -427,8 +441,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //South
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.SOUTH,
                 px(6.0F),
@@ -446,8 +461,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //West
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.WEST,
                 px(5.5F),
@@ -464,12 +480,13 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
         );
     }
 
-    private void renderFluidUp(PoseStack poseStack, VertexConsumer vC, TextureAtlasSprite sprite, int color, int light) {
+    private void renderFluidUp(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TextureAtlasSprite sprite, int color, int light) {
 
         //North
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.NORTH,
                 px(7.0F),
@@ -487,8 +504,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //East
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.EAST,
                 px(10.5F),
@@ -506,8 +524,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //South
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.SOUTH,
                 px(7.0F),
@@ -525,8 +544,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //East
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.WEST,
                 px(5.5F),
@@ -543,12 +563,13 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
         );
     }
 
-    private void renderFluidDown(PoseStack poseStack, VertexConsumer vC, TextureAtlasSprite sprite, int color, int light) {
+    private void renderFluidDown(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TextureAtlasSprite sprite, int color, int light) {
 
         //North
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.NORTH,
                 px(7.0F),
@@ -566,8 +587,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //East
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.EAST,
                 px(10.5F),
@@ -585,8 +607,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //South
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.SOUTH,
                 px(7.0F),
@@ -604,8 +627,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //East
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.WEST,
                 px(5.5F),
@@ -623,13 +647,14 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
     }
 
-    private void renderFluidNorth(PoseStack poseStack, VertexConsumer vC, TextureAtlasSprite sprite, int color, int light) {
+    private void renderFluidNorth(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TextureAtlasSprite sprite, int color, int light) {
 
 
         //East
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.EAST,
                 px(10.5F),
@@ -647,8 +672,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //West
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.WEST,
                 px(5.5F),
@@ -666,8 +692,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //Top
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.UP,
                 px(7.0F),
@@ -685,8 +712,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //Down
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.DOWN,
                 px(7.0F),
@@ -704,12 +732,13 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
     }
 
-    private void renderFluidSouth(PoseStack poseStack, VertexConsumer vC, TextureAtlasSprite sprite, int color, int light) {
+    private void renderFluidSouth(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TextureAtlasSprite sprite, int color, int light) {
 
         //East
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.EAST,
                 px(10.5F),
@@ -727,8 +756,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //West
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.WEST,
                 px(5.5F),
@@ -746,8 +776,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //Top
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.UP,
                 px(7.0F),
@@ -765,8 +796,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //Down
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.DOWN,
                 px(7.0F),
@@ -784,12 +816,13 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
     }
 
-    private void renderFluidEast(PoseStack poseStack, VertexConsumer vC, TextureAtlasSprite sprite, int color, int light) {
+    private void renderFluidEast(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TextureAtlasSprite sprite, int color, int light) {
 
         //Up
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.UP,
                 px(11.0F),
@@ -807,8 +840,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //Down
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.DOWN,
                 px(11.0F),
@@ -826,8 +860,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //North
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.NORTH,
                 px(11.0F),
@@ -845,8 +880,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //South
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.SOUTH,
                 px(11.0F),
@@ -864,12 +900,13 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
     }
 
-    private void renderFluidWest(PoseStack poseStack, VertexConsumer vC, TextureAtlasSprite sprite, int color, int light) {
+    private void renderFluidWest(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TextureAtlasSprite sprite, int color, int light) {
 
         //Up
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.UP,
                 px(0.0F),
@@ -887,8 +924,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //Down
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.DOWN,
                 px(0.0F),
@@ -906,8 +944,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //North
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.NORTH,
                 px(0.0F),
@@ -925,8 +964,9 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
 
         //South
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vC,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.SOUTH,
                 px(0.0F),
@@ -964,7 +1004,7 @@ public class FluidPipeRenderer<T extends AbstractFluidPipeBlockEntity> implement
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        partdefinition.addOrReplaceChild("main", CubeListBuilder.create().texOffs(u, v).addBox(0.0F, 0.0F, 0.0F, 12.0F, 3.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+        partdefinition.addOrReplaceChild("main", CubeListBuilder.create().texOffs(u, v).addBox(0.0F, 0.0F, 0.0F, 12.0F, 3.0F, 0.1F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 16, 16);
     }

@@ -9,15 +9,12 @@ import de.crafty.skylife.inventory.OilProcessorMenu;
 import de.crafty.skylife.registry.BlockEntityRegistry;
 import de.crafty.skylife.registry.BlockRegistry;
 import de.crafty.skylife.registry.FluidRegistry;
-import de.crafty.skylife.util.SkyLifeContainerHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -37,9 +34,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
 
 public class OilProcessorBlockEntity extends AbstractFluidEnergyContainerBlockEntity implements Container, MenuProvider {
 
@@ -255,47 +252,54 @@ public class OilProcessorBlockEntity extends AbstractFluidEnergyContainerBlockEn
 
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
-        tag.putString("processingMode", this.processingMode.name());
-        tag.putInt("progress", this.progress);
-        tag.putInt("totalProcessingTime", this.totalProcessingTime);
-        tag.putString("currentRecipeOutput", this.currentRecipeOutput == null ? "null" : BuiltInRegistries.ITEM.getKey(this.currentRecipeOutput).toString());
-        tag.putInt("requiredLiquidAmount", this.requiredLiquidAmount);
-        tag.putInt("outputCount", this.outputCount);
+        output.putString("processingMode", this.processingMode.name());
+        output.putInt("progress", this.progress);
+        output.putInt("totalProcessingTime", this.totalProcessingTime);
+        output.putString("currentRecipeOutput", this.currentRecipeOutput == null ? "null" : BuiltInRegistries.ITEM.getKey(this.currentRecipeOutput).toString());
+        output.putInt("requiredLiquidAmount", this.requiredLiquidAmount);
+        output.putInt("outputCount", this.outputCount);
 
-        ContainerHelper.saveAllItems(tag, this.items, provider);
+        ContainerHelper.saveAllItems(output, this.items);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
 
-        this.processingMode = Mode.valueOf(tag.getString("processingMode"));
-        this.progress = tag.getInt("progress");
-        this.totalProcessingTime = tag.getInt("totalProcessingTime");
+        this.processingMode = Mode.valueOf(input.getStringOr("processingMode", Mode.PROCESSING.name()));
+        this.progress = input.getIntOr("progress", 0);
+        this.totalProcessingTime = input.getIntOr("totalProcessingTime", 0);
 
-        this.currentRecipeOutput = "null".equals(tag.getString("currentRecipeOutput")) ? null : BuiltInRegistries.ITEM.getValue(Identifier.parse(tag.getString("currentRecipeOutput")));
-        this.requiredLiquidAmount = tag.getInt("requiredLiquidAmount");
-        this.outputCount = tag.getInt("outputCount");
+        this.currentRecipeOutput = "null".equals(input.getStringOr("currentRecipeOutput", "null")) ? null : BuiltInRegistries.ITEM.getValue(Identifier.parse(input.getStringOr("currentRecipeOutput", "")));
+        this.requiredLiquidAmount = input.getIntOr("requiredLiquidAmount", 0);
+        this.outputCount = input.getIntOr("outputCount", 0);
 
-        SkyLifeContainerHelper.loadAllItems(tag, this.items, provider);
+        //TODO check whether errors are happening here
+        ContainerHelper.loadAllItems(input, this.items);
     }
+
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput dataComponentInput) {
-        dataComponentInput.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+
+        components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
+
     }
+
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
         builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.items));
     }
 
     @Override
-    public void removeComponentsFromTag(CompoundTag tag) {
-        tag.remove("Items");
+    public void removeComponentsFromTag(ValueOutput output) {
+        output.discard("Items");
     }
 
     @Override

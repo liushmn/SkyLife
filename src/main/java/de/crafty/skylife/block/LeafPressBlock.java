@@ -3,14 +3,13 @@ package de.crafty.skylife.block;
 import de.crafty.lifecompat.api.fluid.IFluidProvider;
 import de.crafty.skylife.blockentities.LeafPressBlockEntity;
 import de.crafty.skylife.registry.BlockRegistry;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionResult;
 
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +21,6 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -157,13 +155,13 @@ public class LeafPressBlock extends Block implements EntityBlock, BucketPickup, 
         return new LeafPressBlockEntity(pos, state);
     }
 
-    @Override
-    public ItemStack pickupBlock(@Nullable Player player, LevelAccessor levelAccessor, BlockPos pos, BlockState state) {
-        if (state.getValue(FLUID_LEVEL) == 4)
-            levelAccessor.setBlock(pos, state.setValue(FLUID_LEVEL, 0), 3);
 
-        return state.getValue(FLUID_LEVEL) == 4 ? new ItemStack(Items.WATER_BUCKET) : ItemStack.EMPTY;
-    }
+    @Override
+    public ItemStack pickupBlock(@Nullable LivingEntity user, LevelAccessor level, BlockPos pos, BlockState state) {
+        if (state.getValue(FLUID_LEVEL) == 4)
+            level.setBlock(pos, state.setValue(FLUID_LEVEL, 0), 3);
+
+        return state.getValue(FLUID_LEVEL) == 4 ? new ItemStack(Items.WATER_BUCKET) : ItemStack.EMPTY;    }
 
     @Override
     public Optional<SoundEvent> getPickupSound() {

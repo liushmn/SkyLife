@@ -11,8 +11,8 @@ import de.crafty.eiv.common.recipe.rendering.AnimationTicker;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.blockentities.MeltingBlockEntity;
 import de.crafty.skylife.config.BlockMeltingConfig;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
@@ -27,7 +27,7 @@ public class BlockMeltingViewRecipe implements IEivViewRecipe {
 
     public BlockMeltingViewRecipe(Block meltable, Fluid moltenLiquid, BlockMeltingConfig.HeatSource heatSource) {
         this.meltable = SlotContent.of(meltable.asItem());
-        this.heatSource = SlotContent.of(heatSource.representable());
+        this.heatSource = SlotContent.of(heatSource.representable().create());
 
         this.moltenLiquid = SlotContent.of(new FluidStack(moltenLiquid));
 
@@ -64,9 +64,10 @@ public class BlockMeltingViewRecipe implements IEivViewRecipe {
     }
 
     @Override
-    public void renderRecipe(RecipeViewScreen screen, GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderRecipe(RecipeViewScreen screen, RecipePosition recipePosition, GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTicks) {
         int litProgress = Math.round(this.meltingTicker.getProgress() * 14.0F);
 
-        guiGraphics.blit(RenderType::guiTextured, BuiltInEivIntegration.WIDGETS, 10, 20 + (14 - litProgress), 0.0F, (float)(14 - litProgress), 14, litProgress, 128, 128);
+        guiGraphicsExtractor.blit(RenderPipelines.GUI_TEXTURED, BuiltInEivIntegration.WIDGETS, 10, 20 + (14 - litProgress), 0.0F, (float)(14 - litProgress), 14, litProgress, 128, 128);
     }
+
 }

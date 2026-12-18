@@ -13,25 +13,19 @@ import de.crafty.skylife.inventory.screens.OilProcessorScreen;
 import de.crafty.skylife.inventory.screens.SolidFluidMergerScreen;
 import de.crafty.skylife.item.conditional.MobFilled;
 import de.crafty.skylife.registry.*;
-import de.crafty.skylife.item.MobOrbItem;
 import de.crafty.skylife.network.SkyLifeNetworkClient;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
-import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.data.models.ItemModelGenerators;
-import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.*;
+import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.component.CustomData;
+
+import java.util.List;
 
 public class SkyLifeClient implements ClientModInitializer {
 
@@ -42,63 +36,44 @@ public class SkyLifeClient implements ClientModInitializer {
     public void onInitializeClient() {
         instance = this;
 
-        FluidRenderHandlerRegistry.INSTANCE.register(FluidRegistry.MOLTEN_OBSIDIAN, FluidRegistry.MOLTEN_OBSIDIAN_FLOWING, new SimpleFluidRenderHandler(
-                Identifier.fromNamespaceAndPath(SkyLife.MODID, "block/molten_obsidian_still"),
-                Identifier.fromNamespaceAndPath(SkyLife.MODID, "block/molten_obsidian_flow")
+        //TODO maybe add cool overlays?
+        FluidRenderingRegistry.register(FluidRegistry.MOLTEN_OBSIDIAN, FluidRegistry.MOLTEN_OBSIDIAN_FLOWING, new FluidModel.Unbaked(
+                new Material(Identifier.fromNamespaceAndPath(SkyLife.MODID, "block/molten_obsidian_still")),
+                new Material(Identifier.fromNamespaceAndPath(SkyLife.MODID, "block/molten_obsidian_flow")),
+                null,
+                null
         ));
 
-        FluidRenderHandlerRegistry.INSTANCE.register(FluidRegistry.OIL, FluidRegistry.OIL_FLOWING, new SimpleFluidRenderHandler(
-                Identifier.fromNamespaceAndPath(SkyLife.MODID, "block/oil_still"),
-                Identifier.fromNamespaceAndPath(SkyLife.MODID, "block/oil_flow")
+        FluidRenderingRegistry.register(FluidRegistry.OIL, FluidRegistry.OIL_FLOWING, new FluidModel.Unbaked(
+                new Material(Identifier.fromNamespaceAndPath(SkyLife.MODID, "block/oil_still")),
+                new Material(Identifier.fromNamespaceAndPath(SkyLife.MODID, "block/oil_flow")),
+                null,
+                null
         ));
 
         ConditionalItemModelProperties.ID_MAPPER.put(Identifier.fromNamespaceAndPath(SkyLife.MODID, "mob_filled"), MobFilled.MAP_CODEC);
 
+        //Correct water tinting
+        BlockColorRegistry.register(List.of(BlockTintSources.constant(-1), BlockTintSources.water()), BlockRegistry.LEAF_PRESS);
 
-        ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> tintIndex == 1 && world != null && pos != null ? BiomeColors.getAverageWaterColor(world, pos) : -1, BlockRegistry.LEAF_PRESS);
-
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.DRIED_LEAVES, RenderType.cutoutMipped());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.BRIQUETTE_GENERATOR, RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.SOLAR_PANEL, RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.FLUX_FURNACE, RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.BLOCK_MELTER, RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.FLUID_PUMP, RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.SOLID_FLUID_MERGER, RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.OIL_PROCESSOR, RenderType.cutout());
-
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.LC_VP_STORAGE, RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.MC_VP_STORAGE, RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.HC_VP_STORAGE, RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.BASIC_ENERGY_CABLE, RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.IMPROVED_ENERGY_CABLE, RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.ADVANCED_ENERGY_CABLE, RenderType.cutout());
-
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.BASIC_FLUID_STORAGE, RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockRegistry.BASIC_FLUID_PIPE, RenderType.cutout());
-
-
-        BlockRenderLayerMap.INSTANCE.putFluid(FluidRegistry.MOLTEN_OBSIDIAN, RenderType.translucent());
-        BlockRenderLayerMap.INSTANCE.putFluid(FluidRegistry.MOLTEN_OBSIDIAN_FLOWING, RenderType.translucent());
-        BlockRenderLayerMap.INSTANCE.putFluid(FluidRegistry.OIL, RenderType.translucent());
-        BlockRenderLayerMap.INSTANCE.putFluid(FluidRegistry.OIL_FLOWING, RenderType.translucent());
 
         //Entities
-        EntityModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.RESOURCE_SHEEP, ResourceSheepEntityModel::createBodyLayer);
-        EntityModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.RESOURCE_SHEEP_FUR, ResourceSheepEntityFurModel::createFurLayer);
+        ModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.RESOURCE_SHEEP, ResourceSheepEntityModel::createBodyLayer);
+        ModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.RESOURCE_SHEEP_FUR, ResourceSheepEntityFurModel::createFurLayer);
 
-        EntityModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.RESOURCE_SHEEP_BABY, ResourceSheepEntityModel::createBabyBodyLayer);
-        EntityModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.RESOURCE_SHEEP_BABY_FUR, ResourceSheepEntityFurModel::createBabyFurLayer);
+        ModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.RESOURCE_SHEEP_BABY, ResourceSheepEntityModel::createBabyBodyLayer);
+        ModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.RESOURCE_SHEEP_BABY_FUR, ResourceSheepEntityFurModel::createBabyFurLayer);
 
 
         //BlockEntities
-        EntityModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.ENERGY_STORAGE_CORE, EnergyStorageRenderer::createCoreLayer);
-        EntityModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.BLOCK_BREAKER_CHAIN, BlockBreakerRenderer::createChainLayer);
-        EntityModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.OIL_PROCESSOR_BURNING_INDICATOR, OilProcessorRenderer::createBurningLayer);
-        EntityModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.OIL_PROCESSOR_PROCESSING_INDICATOR, OilProcessorRenderer::createProcessingLayer);
+        ModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.ENERGY_STORAGE_CORE, EnergyStorageRenderer::createCoreLayer);
+        ModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.BLOCK_BREAKER_CHAIN, BlockBreakerRenderer::createChainLayer);
+        ModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.OIL_PROCESSOR_BURNING_INDICATOR, OilProcessorRenderer::createBurningLayer);
+        ModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.OIL_PROCESSOR_PROCESSING_INDICATOR, OilProcessorRenderer::createProcessingLayer);
 
-        EntityModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.FLUID_PIPE_DOWN_ARROW, FluidPipeRenderer::createDownArrowLayer);
-        EntityModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.FLUID_PIPE_UP_ARROW, FluidPipeRenderer::createUpArrowLayer);
-        EntityModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.FLUID_PIPE_INOUT, FluidPipeRenderer::createIOLayer);
+        ModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.FLUID_PIPE_DOWN_ARROW, FluidPipeRenderer::createDownArrowLayer);
+        ModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.FLUID_PIPE_UP_ARROW, FluidPipeRenderer::createUpArrowLayer);
+        ModelLayerRegistry.registerModelLayer(EntityRegistry.ModelLayers.FLUID_PIPE_INOUT, FluidPipeRenderer::createIOLayer);
 
 
         this.registerBlockEntityRenderers();

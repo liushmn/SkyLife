@@ -10,6 +10,7 @@ import net.minecraft.data.worldgen.features.*;
 import net.minecraft.data.worldgen.placement.VegetationPlacements;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Shulker;
@@ -22,7 +23,6 @@ import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.FluidState;
@@ -36,9 +36,7 @@ public class IslandDecorators {
 
     private static void placeFeatureConfigured(ResourceKey<ConfiguredFeature<?, ?>> feature, WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos featurePos) {
         Holder<ConfiguredFeature<?, ?>> holder = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).getOrThrow(feature);
-        if (holder != null) {
-            holder.value().place(level, chunkGenerator, random, featurePos);
-        }
+        holder.value().place(level, chunkGenerator, random, featurePos);
 
     }
 
@@ -57,21 +55,20 @@ public class IslandDecorators {
         if (state.isAir()) {
             Holder<PlacedFeature> holder;
             if (randomSource.nextInt(8) == 0) {
-                List<ConfiguredFeature<?, ?>> list = level.getBiome(pos).value().getGenerationSettings().getFlowerFeatures();
-                if (list.isEmpty()) {
+                //TODO check whether doing what expected (gen flowers and grass)
+                List<ConfiguredFeature<?, ?>> features = level.getBiome(pos).value().getGenerationSettings().getBoneMealFeatures();
+                if (features.isEmpty()) {
                     return;
                 }
 
-                holder = ((RandomPatchConfiguration) list.getFirst().config()).feature();
-            } else {
-                if (optional.isEmpty()) {
-                    return;
-                }
+                ConfiguredFeature<?, ?> placementFeature = Util.getRandom(features, randomSource);
+                placementFeature.place(level, chunkGenerator, randomSource, pos);
+            } else if(optional.isPresent()) {
 
                 holder = optional.get();
+                holder.value().place(level, chunkGenerator, randomSource, pos);
             }
 
-            holder.value().place(level, chunkGenerator, randomSource, pos);
         }
     }
 
@@ -230,7 +227,7 @@ public class IslandDecorators {
 
             topBlocks.forEach(blockPos -> {
                 if (random.nextFloat() < 1.0F / (templateSize.getX() * templateSize.getZ()) * 4.5F)
-                    placeFeatureConfigured(VegetationFeatures.PATCH_CACTUS, level, chunkGenerator, random, blockPos.above());
+                    placeFeatureConfigured(VegetationFeatures.CACTUS, level, chunkGenerator, random, blockPos.above());
                 else if (random.nextFloat() < 0.125F)
                     level.setBlock(blockPos.above(), Blocks.DEAD_BUSH.defaultBlockState(), Block.UPDATE_CLIENTS);
 
@@ -428,7 +425,7 @@ public class IslandDecorators {
                     BlockPos aboveTop = topPos.above();
                     Shulker shulker = EntityType.SHULKER.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
                     if(shulker != null){
-                        shulker.moveTo(aboveTop.getX(), aboveTop.getY(), aboveTop.getZ(), random.nextFloat() * 360.0F, 0.0F);
+                        shulker.snapTo(aboveTop.getX(), aboveTop.getY(), aboveTop.getZ(), random.nextFloat() * 360.0F, 0.0F);
                         shulker.finalizeSpawn(level.getLevel(), level.getCurrentDifficultyAt(aboveTop), EntitySpawnReason.STRUCTURE, null);
                         level.addFreshEntityWithPassengers(shulker);
                     }
@@ -440,7 +437,7 @@ public class IslandDecorators {
                     BlockPos belowBottom = blockPos.below();
                     Shulker shulker = EntityType.SHULKER.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
                     if(shulker != null){
-                        shulker.moveTo(belowBottom.getX(), belowBottom.getY(), belowBottom.getZ(), random.nextFloat() * 360.0F, 0.0F);
+                        shulker.snapTo(belowBottom.getX(), belowBottom.getY(), belowBottom.getZ(), random.nextFloat() * 360.0F, 0.0F);
                         shulker.setXRot(180.0F);
                         shulker.finalizeSpawn(level.getLevel(), level.getCurrentDifficultyAt(belowBottom), EntitySpawnReason.STRUCTURE, null);
                         level.addFreshEntityWithPassengers(shulker);
@@ -477,7 +474,7 @@ public class IslandDecorators {
                     BlockPos aboveTop = topPos.above();
                     Shulker shulker = EntityType.SHULKER.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
                     if(shulker != null){
-                        shulker.moveTo(aboveTop.getX(), aboveTop.getY(), aboveTop.getZ(), random.nextFloat() * 360.0F, 0.0F);
+                        shulker.snapTo(aboveTop.getX(), aboveTop.getY(), aboveTop.getZ(), random.nextFloat() * 360.0F, 0.0F);
                         shulker.finalizeSpawn(level.getLevel(), level.getCurrentDifficultyAt(aboveTop), EntitySpawnReason.STRUCTURE, null);
                         level.addFreshEntityWithPassengers(shulker);
                     }
@@ -489,7 +486,7 @@ public class IslandDecorators {
                     BlockPos belowBottom = blockPos.below();
                     Shulker shulker = EntityType.SHULKER.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
                     if(shulker != null){
-                        shulker.moveTo(belowBottom.getX(), belowBottom.getY(), belowBottom.getZ(), random.nextFloat() * 360.0F, 0.0F);
+                        shulker.snapTo(belowBottom.getX(), belowBottom.getY(), belowBottom.getZ(), random.nextFloat() * 360.0F, 0.0F);
                         shulker.setXRot(180.0F);
                         shulker.finalizeSpawn(level.getLevel(), level.getCurrentDifficultyAt(belowBottom), EntitySpawnReason.STRUCTURE, null);
                         level.addFreshEntityWithPassengers(shulker);

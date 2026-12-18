@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.context.UseOnContext;
@@ -19,12 +20,13 @@ public class OilBucketItem extends BucketItem {
         super(fluid, properties);
     }
 
-
     @Override
-    protected void playEmptySound(@Nullable Player player, LevelAccessor levelAccessor, BlockPos blockPos) {
-        levelAccessor.playSound(player, blockPos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
-        levelAccessor.gameEvent(player, GameEvent.FLUID_PLACE, blockPos);
+    protected void playEmptySound(@org.jspecify.annotations.Nullable LivingEntity user, LevelAccessor level, BlockPos pos) {
+        level.playSound(user, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.gameEvent(user, GameEvent.FLUID_PLACE, pos);
     }
+
+
 
 
 }

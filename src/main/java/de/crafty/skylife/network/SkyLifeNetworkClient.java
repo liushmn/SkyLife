@@ -70,7 +70,7 @@ public class SkyLifeNetworkClient {
                 ));
                 break;
             case BB_ITEM_BREAK:
-                level.playLocalSound(pos, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F, true);
+                level.playLocalSound(pos, SoundEvents.ITEM_BREAK.value(), SoundSource.BLOCKS, 1.0F, 1.0F, true);
                 break;
 
             case BB_HAMMER_BLOCK:

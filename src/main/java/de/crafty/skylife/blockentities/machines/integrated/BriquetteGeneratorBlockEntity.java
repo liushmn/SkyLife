@@ -1,10 +1,6 @@
 package de.crafty.skylife.blockentities.machines.integrated;
 
 import de.crafty.lifecompat.api.energy.provider.AbstractEnergyProvider;
-import de.crafty.lifecompat.energy.block.BaseEnergyBlock;
-import de.crafty.lifecompat.util.EnergyUnitConverter;
-import de.crafty.skylife.block.machines.SkyLifeEnergyStorageBlock;
-import de.crafty.skylife.block.machines.integrated.BlockBreakerBlock;
 import de.crafty.skylife.block.machines.integrated.BriquetteGeneratorBlock;
 import de.crafty.skylife.registry.BlockEntityRegistry;
 import de.crafty.skylife.item.BriquettItem;
@@ -12,7 +8,6 @@ import de.crafty.skylife.network.SkyLifeNetworkServer;
 import de.crafty.skylife.network.payload.SkyLifeClientEventPayload;
 import de.crafty.skylife.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -22,13 +17,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class BriquetteGeneratorBlockEntity extends AbstractEnergyProvider {
 
@@ -64,27 +57,25 @@ public class BriquetteGeneratorBlockEntity extends AbstractEnergyProvider {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
-        tag.put("briquette", this.briquetteStack.saveOptional(provider));
-        tag.putInt("currentTick", this.currentTick);
-
+        output.store("briquette", ItemStack.OPTIONAL_CODEC, this.briquetteStack);
+        output.putInt("currentTick", this.currentTick);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
 
-        this.briquetteStack = ItemStack.parseOptional(provider, tag.getCompound("briquette"));
-        this.currentTick = tag.getInt("currentTick");
+        this.briquetteStack = input.read("briquette", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        this.currentTick = input.getIntOr("currentTick", 0);
     }
+
 
     @Override
     public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag tag = super.getUpdateTag(provider);
-        this.saveAdditional(tag, provider);
-        return tag;
+        return this.saveCustomOnly(provider);
     }
 
     @Nullable

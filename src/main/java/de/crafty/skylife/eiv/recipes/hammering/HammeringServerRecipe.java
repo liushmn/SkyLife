@@ -58,11 +58,11 @@ public class HammeringServerRecipe implements IEivServerRecipe {
         this.blocks = EivTagUtil.reconstructBlockList(compoundTag, "blocks");
 
         this.hammerDrops = EivTagUtil.readList(compoundTag, "hammerDrops", tag -> new HammerConfig.HammerDrop(
-                EivTagUtil.itemFromString(tag.getString("item")),
-                tag.getFloat("chance"),
-                tag.getInt("min"),
-                tag.getInt("max"),
-                tag.getFloat("bonusChance")
+                EivTagUtil.itemFromString(tag.getStringOr("item", "")),
+                tag.getFloatOr("chance", 0.0F),
+                tag.getIntOr("min", 0),
+                tag.getIntOr("max", 0),
+                tag.getFloatOr("bonusChance", 0.0F)
         ));
 
     }

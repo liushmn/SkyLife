@@ -1,24 +1,20 @@
 package de.crafty.skylife.inventory.screens;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
 import de.crafty.lifecompat.energy.screen.AbstractEnergyContainerScreen;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.inventory.SolidFluidMergerMenu;
-import de.crafty.skylife.util.RenderUtils;
+import de.crafty.skylife.util.SkyLifeRenderUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.impl.client.rendering.fluid.FluidRenderHandlerRegistryImpl;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import org.joml.Matrix4f;
+import org.jspecify.annotations.NonNull;
 
 @Environment(EnvType.CLIENT)
 public class SolidFluidMergerScreen extends AbstractEnergyContainerScreen<SolidFluidMergerMenu> {
@@ -39,33 +35,36 @@ public class SolidFluidMergerScreen extends AbstractEnergyContainerScreen<SolidF
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        this.extractTooltip(graphics, mouseX, mouseY);
     }
 
+
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractBackground(graphics, mouseX, mouseY, a);
+
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
 
-        guiGraphics.blit(RenderType::guiTextured, SF_MERGER_LOCATION, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, SF_MERGER_LOCATION, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
         if (this.getMenu().isWorking())
-            guiGraphics.blit(RenderType::guiTextured, SF_MERGER_LOCATION, x + 20, y + 22, 0, 182, 136, 57, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, SF_MERGER_LOCATION, x + 20, y + 22, 0, 182, 136, 57, 256, 256);
 
 
         float progression = (float) this.getMenu().getProgress() / (float) this.getMenu().getTotalMergingTime();
         if (progression > 0)
-            guiGraphics.blit(RenderType::guiTextured, SF_MERGER_LOCATION, x + 80, y + 36, 176, 0, 16, Math.round(8 * progression), 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, SF_MERGER_LOCATION, x + 80, y + 36, 176, 0, 16, Math.round(8 * progression), 256, 256);
 
-        this.renderHorizontalEnergyBar(guiGraphics, x, y, partialTicks);
-        this.renderLiquid(guiGraphics, x, y, partialTicks);
-        this.renderLiquidInjection(guiGraphics, x, y, partialTicks, progression);
+        this.renderHorizontalEnergyBar(graphics, x, y, a);
+        this.renderLiquid(graphics, x, y, a);
+        this.renderLiquidInjection(graphics, x, y, a, progression);
     }
 
 
-    private void renderLiquid(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    private void renderLiquid(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
 
@@ -76,7 +75,7 @@ public class SolidFluidMergerScreen extends AbstractEnergyContainerScreen<SolidF
 
         //TODO add water color
         float fluidStatus = (float) this.getMenu().getFluidVolume() / (float) this.getMenu().getFluidCapacity();
-        TextureAtlasSprite spriteStill = FluidRenderHandlerRegistryImpl.INSTANCE.get(fluid).getFluidSprites(null, null, fluid.defaultFluidState())[0];
+        TextureAtlasSprite spriteStill = SkyLifeRenderUtils.getStillFluidTexture(fluid);
 
 
         for (int i = 1; i <= 5; i++) {
@@ -92,14 +91,14 @@ public class SolidFluidMergerScreen extends AbstractEnergyContainerScreen<SolidF
 
             int yPos = y + 18 + (60 - allowedSize + ((i - 1) * 12));
 
-            RenderUtils.renderGuiSprite(guiGraphics, spriteStill, x + 8, yPos, 12, ySize, 0, 0, 16, ySize * (16.0F / 12.0F));
-            RenderUtils.renderGuiSprite(guiGraphics, spriteStill, x + 156, yPos, 12, ySize, 0, 0, 16, ySize * (16.0F / 12.0F));
+            SkyLifeRenderUtils.renderGuiSprite(guiGraphics, spriteStill, x + 8, yPos, 12, ySize, 0, 0, 16, ySize * (16.0F / 12.0F));
+            SkyLifeRenderUtils.renderGuiSprite(guiGraphics, spriteStill, x + 156, yPos, 12, ySize, 0, 0, 16, ySize * (16.0F / 12.0F));
 
         }
 
     }
 
-    private void renderLiquidInjection(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks, float progression) {
+    private void renderLiquidInjection(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks, float progression) {
         if (progression == 0)
             return;
 
@@ -110,9 +109,7 @@ public class SolidFluidMergerScreen extends AbstractEnergyContainerScreen<SolidF
         if (fluid == Fluids.EMPTY)
             return;
 
-        TextureAtlasSprite sprite = FluidRenderHandlerRegistryImpl.INSTANCE.get(fluid).getFluidSprites(null, null, fluid.defaultFluidState())[0];
-        Identifier texture = sprite.contents().name();
-        texture = Identifier.fromNamespaceAndPath(texture.getNamespace(), "textures/" + texture.getPath() + ".png");
+        TextureAtlasSprite sprite = SkyLifeRenderUtils.getStillFluidTexture(fluid);
 
         int totalMergingTime = this.getMenu().getTotalMergingTime();
         float progressedTime = totalMergingTime * progression;
@@ -130,8 +127,8 @@ public class SolidFluidMergerScreen extends AbstractEnergyContainerScreen<SolidF
             if (width == 0)
                 break;
 
-            RenderUtils.renderGuiSprite(guiGraphics, sprite, x + 20 + (i * 12), y + 74, width, 4, 0, 0, width * (16.0F / 12.0F), 4 * (16.0F / 12.0F));
-            RenderUtils.renderGuiSprite(guiGraphics, sprite, x + 114 + 42 - (i * 12) - width, y + 74, width, 4, 16 - width * (16.0F / 12.0F), 0, width * (16.0F / 12.0F), 4 * (16.0F / 12.0F));
+            SkyLifeRenderUtils.renderGuiSprite(guiGraphics, sprite, x + 20 + (i * 12), y + 74, width, 4, 0, 0, width * (16.0F / 12.0F), 4 * (16.0F / 12.0F));
+            SkyLifeRenderUtils.renderGuiSprite(guiGraphics, sprite, x + 114 + 42 - (i * 12) - width, y + 74, width, 4, 16 - width * (16.0F / 12.0F), 0, width * (16.0F / 12.0F), 4 * (16.0F / 12.0F));
         }
 
         if(progressedTime < partOneTime)
@@ -145,8 +142,8 @@ public class SolidFluidMergerScreen extends AbstractEnergyContainerScreen<SolidF
             if(height == 0)
                 break;
 
-            RenderUtils.renderGuiSprite(guiGraphics, sprite, x + 58, y + 23 + 51 - (i * 12) - height, 4, height, 0, 16 - height * (16.0F / 12.0F), 4 * (16.0F / 12.0F), height * (16.0F / 12.0F));
-            RenderUtils.renderGuiSprite(guiGraphics, sprite, x + 114, y + 23 + 51 - (i * 12) - height, 4, height, 0, 16 - height * (16.0F / 12.0F), 4 * (16.0F / 12.0F), height * (16.0F / 12.0F));
+            SkyLifeRenderUtils.renderGuiSprite(guiGraphics, sprite, x + 58, y + 23 + 51 - (i * 12) - height, 4, height, 0, 16 - height * (16.0F / 12.0F), 4 * (16.0F / 12.0F), height * (16.0F / 12.0F));
+            SkyLifeRenderUtils.renderGuiSprite(guiGraphics, sprite, x + 114, y + 23 + 51 - (i * 12) - height, 4, height, 0, 16 - height * (16.0F / 12.0F), 4 * (16.0F / 12.0F), height * (16.0F / 12.0F));
 
         }
 
@@ -161,8 +158,8 @@ public class SolidFluidMergerScreen extends AbstractEnergyContainerScreen<SolidF
             if(width == 0)
                 break;
 
-            RenderUtils.renderGuiSprite(guiGraphics, sprite, x + 62 + (i * 12), y + 23, width, 4, 0, 0, width * (16.0F / 12.0F), 4 * (16.0F / 12.0F));
-            RenderUtils.renderGuiSprite(guiGraphics, sprite, x + 97 + 17 - (i * 12) - width, y + 23, width, 4, 16 - width * (16.0F / 12.0F), 0, width * (16.0F / 12.0F), 4 * (16.0F / 12.0F));
+            SkyLifeRenderUtils.renderGuiSprite(guiGraphics, sprite, x + 62 + (i * 12), y + 23, width, 4, 0, 0, width * (16.0F / 12.0F), 4 * (16.0F / 12.0F));
+            SkyLifeRenderUtils.renderGuiSprite(guiGraphics, sprite, x + 97 + 17 - (i * 12) - width, y + 23, width, 4, 16 - width * (16.0F / 12.0F), 0, width * (16.0F / 12.0F), 4 * (16.0F / 12.0F));
 
         }
 

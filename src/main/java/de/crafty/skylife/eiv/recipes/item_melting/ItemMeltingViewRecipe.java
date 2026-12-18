@@ -12,8 +12,8 @@ import de.crafty.eiv.common.recipe.rendering.AnimationTicker;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.config.ItemMeltingConfig;
 import de.crafty.skylife.eiv.EivIntegration;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
@@ -64,10 +64,10 @@ public class ItemMeltingViewRecipe implements IEivViewRecipe {
     }
 
     @Override
-    public void renderRecipe(RecipeViewScreen screen, GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderRecipe(RecipeViewScreen screen, RecipePosition recipePosition, GuiGraphicsExtractor guiGraphicsExtractor, int mouseX, int mouseY, float partialTicks) {
         int litProgress = Math.round(this.meltingAnimationTicker.getProgress() * 11.0F);
 
-        guiGraphics.blit(RenderType::guiTextured, EivIntegration.SKYLIFE_VIEW_ICONS, 1, 19 + (11 - litProgress), 0.0F, 26 + (float)(11 - litProgress), 14, litProgress, 128, 128);
+        guiGraphicsExtractor.blit(RenderPipelines.GUI_TEXTURED, EivIntegration.SKYLIFE_VIEW_ICONS, 1, 19 + (11 - litProgress), 0.0F, 26 + (float)(11 - litProgress), 14, litProgress, 128, 128);    }
 
-    }
+
 }

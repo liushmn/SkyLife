@@ -35,10 +35,10 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.18.4",
-		"minecraft": "~26.1",
+		"minecraft": "~26.1.2",
 		"java": ">=25",
 		"fabric-api": "*",
-		"lifecompat": ">=2.0.1"
+		"lifecompat": ">=3.0.0"
 	},
 	"suggests": {
 	}

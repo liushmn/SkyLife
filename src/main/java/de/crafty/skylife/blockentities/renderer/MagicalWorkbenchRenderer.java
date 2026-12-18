@@ -2,50 +2,87 @@ package de.crafty.skylife.blockentities.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.crafty.skylife.blockentities.MagicalWorkbenchBlockEntity;
+import de.crafty.skylife.blockentities.renderer.state.MagicalWorkbenchRenderState;
 import de.crafty.skylife.registry.ItemRegistry;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
-public class MagicalWorkbenchRenderer implements BlockEntityRenderer<MagicalWorkbenchBlockEntity> {
+public class MagicalWorkbenchRenderer implements BlockEntityRenderer<MagicalWorkbenchBlockEntity, MagicalWorkbenchRenderState> {
 
 
-    private final ItemRenderer itemRenderer;
-    private final EntityRenderDispatcher entityRenderer;
+    private final ItemModelResolver itemModelResolver;
 
 
     public MagicalWorkbenchRenderer(BlockEntityRendererProvider.Context ctx) {
-        this.itemRenderer = ctx.getItemRenderer();
-        this.entityRenderer = ctx.getEntityRenderer();
+        this.itemModelResolver = ctx.itemModelResolver();
     }
 
     @Override
-    public void render(MagicalWorkbenchBlockEntity blockEntity, float partialTicks, PoseStack matrixStack, MultiBufferSource vertexConsumers, int light, int overlay) {
-        if (!blockEntity.hasAnimationStarted() || blockEntity.hasAnimationFinished())
+    public @NonNull MagicalWorkbenchRenderState createRenderState() {
+        return new MagicalWorkbenchRenderState();
+    }
+
+    //TODO add particles
+    @Override
+    public void extractRenderState(MagicalWorkbenchBlockEntity blockEntity, MagicalWorkbenchRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+
+        state.animationStarted = blockEntity.hasAnimationStarted();
+        state.animationFinished = blockEntity.hasAnimationFinished();
+
+        state.partialTicks = partialTicks;
+        state.animationTick = blockEntity.getAnimationTick();
+
+        state.ritualBlocks = blockEntity.getRitualBlocks();
+
+        for(int i = 0; i < blockEntity.getRitualBlocks().size(); i++){
+            state.ritualItemStates.add(new ItemStackRenderState());
+        }
+
+        if(blockEntity.getRitualItems() == null)
             return;
 
 
-        float currentTick = blockEntity.getAnimationTick() + partialTicks;
+        for (int i = 0; i < blockEntity.getRitualItems().length; i++) {
+            ItemStackRenderState itemState = state.ritualItemStates.get(i);
+            ItemStack ritualItem = blockEntity.getRitualItems()[i];
 
-        BlockPos pos = blockEntity.getBlockPos();
-        Vec3 srcPosVec = new Vec3(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D);
+            this.itemModelResolver.updateForTopItem(itemState, ritualItem, ItemDisplayContext.FIXED, blockEntity.getLevel(), null, (int) blockEntity.getBlockPos().asLong() + i);
+        }
 
-        matrixStack.pushPose();
+        this.itemModelResolver.updateForTopItem(state.artifactState, new ItemStack(ItemRegistry.DRAGON_ARTIFACT), ItemDisplayContext.FIXED, blockEntity.getLevel(), null, (int) blockEntity.getBlockPos().asLong() - 1);
+    }
+
+    @Override
+    public void submit(MagicalWorkbenchRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+        if (!state.animationStarted || state.animationFinished)
+            return;
+
+
+        float currentTick = state.animationTick + state.partialTicks;
+
+        poseStack.pushPose();
 
         double morphAnimationSpeed = 0.005D;
         double morphAnimationTime = 1 / morphAnimationSpeed;
 
         if (currentTick <= morphAnimationTime) {
-            this.renderMorphAnimation(blockEntity, morphAnimationSpeed, currentTick, matrixStack, vertexConsumers, light, overlay);
-            matrixStack.popPose();
+            this.renderMorphAnimation(state, morphAnimationSpeed, currentTick, poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY);
+            poseStack.popPose();
             return;
         }
 
@@ -53,87 +90,88 @@ public class MagicalWorkbenchRenderer implements BlockEntityRenderer<MagicalWork
         double transformationAnimationTime = 1 / transformationAnimationSpeed;
 
         if (currentTick <= morphAnimationTime + transformationAnimationTime) {
-            this.renderTransformationAnimation(blockEntity, 0.1F * Math.pow(morphAnimationTime, 2), transformationAnimationSpeed, (float) (currentTick - morphAnimationTime), matrixStack, vertexConsumers, light, overlay);
-            matrixStack.popPose();
+            this.renderTransformationAnimation(state, 0.1F * Math.pow(morphAnimationTime, 2), transformationAnimationSpeed, (float) (currentTick - morphAnimationTime), poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY);
+            poseStack.popPose();
             return;
         }
 
 
-        matrixStack.popPose();
+        poseStack.popPose();
     }
 
-    private void renderMorphAnimation(MagicalWorkbenchBlockEntity blockEntity, double speed, float animationTick, PoseStack matrixStack, MultiBufferSource vertexConsumers, int packedLight, int packedOverlay) {
+    private void renderMorphAnimation(MagicalWorkbenchRenderState state, double speed, float animationTick, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
 
-        BlockPos pos = blockEntity.getBlockPos();
-        Vec3 srcPosVecInt = new Vec3(pos.getX(), pos.getY(), pos.getZ());
+        Vec3 srcPosVecInt = new Vec3(state.blockPos.getX(), state.blockPos.getY(), state.blockPos.getZ());
 
 
-        for (BlockPos p : blockEntity.getRitualBlocks()) {
+        for (int i = 0; i < state.ritualBlocks.size(); i++) {
+            BlockPos p = state.ritualBlocks.get(i);
 
             Vec3 posVec = new Vec3(p.getX() + 0.5D, p.getY() + 0.5D, p.getZ() + 0.5D);
             Vec3 pointingVec = posVec.subtract(srcPosVecInt);
 
             Vec3 moveVec = new Vec3(0.0D, 2.5D, 0.0D);
 
-            matrixStack.pushPose();
-            matrixStack.translate(pointingVec.x(), pointingVec.y() + moveVec.multiply(0.0D, speed * animationTick, 0.0D).y(), pointingVec.z());
-            matrixStack.pushPose();
+            poseStack.pushPose();
+            poseStack.translate(pointingVec.x(), pointingVec.y() + moveVec.multiply(0.0D, speed * animationTick, 0.0D).y(), pointingVec.z());
+            poseStack.pushPose();
 
             float scale = (float) (2.0F - (1.5F * speed * animationTick));
 
-            matrixStack.scale(scale, scale, scale);
-            matrixStack.pushPose();
-            matrixStack.mulPose(new Quaternionf().rotateY((float) Math.toRadians((0.1F * Math.pow(animationTick, 2)))));
-            this.itemRenderer.renderStatic(blockEntity.getRitualItems()[blockEntity.getRitualBlocks().indexOf(p)], ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY, matrixStack, vertexConsumers, blockEntity.getLevel(), (int) pos.asLong());
-            matrixStack.popPose();
-            matrixStack.popPose();
-            matrixStack.popPose();
+            poseStack.scale(scale, scale, scale);
+            poseStack.pushPose();
+            poseStack.mulPose(new Quaternionf().rotateY((float) Math.toRadians((0.1F * Math.pow(animationTick, 2)))));
+            state.ritualItemStates.get(i).submit(poseStack, submitNodeCollector, light, overlay, 0);
+            poseStack.popPose();
+            poseStack.popPose();
+            poseStack.popPose();
 
         }
 
     }
 
-    private void renderTransformationAnimation(MagicalWorkbenchBlockEntity blockEntity, double rotationSpeed, double speed, float animationTick, PoseStack matrixStack, MultiBufferSource vertexConsumers, int packedLight, int packedOverlay) {
+    private void renderTransformationAnimation(MagicalWorkbenchRenderState state, double rotationSpeed, double speed, float animationTick, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
 
-        BlockPos pos = blockEntity.getBlockPos();
-        Vec3 srcPosVecInt = new Vec3(pos.getX(), pos.getY(), pos.getZ());
+        Vec3 srcPosVecInt = new Vec3(state.blockPos.getX(), state.blockPos.getY(), state.blockPos.getZ());
 
-        for(BlockPos p : blockEntity.getRitualBlocks()){
+        for(int i = 0; i < state.ritualBlocks.size(); i++){
+
+            BlockPos p = state.ritualBlocks.get(i);
 
             Vec3 posVec = new Vec3(p.getX() + 0.5D, p.getY() + 0.5D, p.getZ() + 0.5D);
             Vec3 pointingVec = posVec.subtract(srcPosVecInt).add(0.0D, 2.5D, 0.0D);
 
-            Vec3 moveVec = new Vec3(pos.getX() + 0.5D, pos.getY() + 0.5D + 5.0D, pos.getZ() + 0.5D).subtract(posVec.add(0.0D, 2.5D, 0.0D)).multiply(new Vec3(speed * animationTick, speed * animationTick, speed * animationTick));
+            Vec3 moveVec = new Vec3(state.blockPos.getX() + 0.5D, state.blockPos.getY() + 0.5D + 5.0D, state.blockPos.getZ() + 0.5D).subtract(posVec.add(0.0D, 2.5D, 0.0D)).multiply(new Vec3(speed * animationTick, speed * animationTick, speed * animationTick));
 
-            matrixStack.pushPose();
-            matrixStack.translate(pointingVec.x(), pointingVec.y(), pointingVec.z());
-            matrixStack.pushPose();
-            matrixStack.translate(moveVec.x(), moveVec.y(), moveVec.z());
-            matrixStack.pushPose();
-            matrixStack.scale(0.5F, 0.5F, 0.5F);
-            matrixStack.pushPose();
-            matrixStack.mulPose(new Quaternionf().rotateY((float) Math.toRadians(rotationSpeed * animationTick)));
-            this.itemRenderer.renderStatic(blockEntity.getRitualItems()[blockEntity.getRitualBlocks().indexOf(p)], ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY, matrixStack, vertexConsumers, blockEntity.getLevel(), (int) pos.asLong());
-            matrixStack.popPose();
-            matrixStack.popPose();
-            matrixStack.popPose();
-            matrixStack.popPose();
+            poseStack.pushPose();
+            poseStack.translate(pointingVec.x(), pointingVec.y(), pointingVec.z());
+            poseStack.pushPose();
+            poseStack.translate(moveVec.x(), moveVec.y(), moveVec.z());
+            poseStack.pushPose();
+            poseStack.scale(0.5F, 0.5F, 0.5F);
+            poseStack.pushPose();
+            poseStack.mulPose(new Quaternionf().rotateY((float) Math.toRadians(rotationSpeed * animationTick)));
+            state.ritualItemStates.get(i).submit(poseStack, submitNodeCollector, light, overlay, 0);
+            poseStack.popPose();
+            poseStack.popPose();
+            poseStack.popPose();
+            poseStack.popPose();
 
         }
 
 
-        Vec3 moveVec = new Vec3(pos.getX() + 0.5D, pos.getY() + 5.5D, pos.getZ() + 0.5D).subtract(srcPosVecInt.add(0.5D, 0.5D, 0.5D)).multiply(new Vec3(speed * animationTick, speed * animationTick, speed * animationTick));
+        Vec3 moveVec = new Vec3(state.blockPos.getX() + 0.5D, state.blockPos.getY() + 5.5D, state.blockPos.getZ() + 0.5D).subtract(srcPosVecInt.add(0.5D, 0.5D, 0.5D)).multiply(new Vec3(speed * animationTick, speed * animationTick, speed * animationTick));
 
-        matrixStack.pushPose();
-        matrixStack.translate(0.5D + moveVec.x(), 0.5D + moveVec.y(), 0.5D + moveVec.z());
-        matrixStack.pushPose();
-        matrixStack.scale(0.5F, 0.5F, 0.5F);
-        matrixStack.pushPose();
-        matrixStack.mulPose(new Quaternionf().rotateY((float) Math.toRadians(0.4F * Math.pow(animationTick, 2))));
-        this.itemRenderer.renderStatic(new ItemStack(ItemRegistry.DRAGON_ARTIFACT), ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY, matrixStack, vertexConsumers, blockEntity.getLevel(), (int) pos.asLong());
-        matrixStack.popPose();
-        matrixStack.popPose();
-        matrixStack.popPose();
+        poseStack.pushPose();
+        poseStack.translate(0.5D + moveVec.x(), 0.5D + moveVec.y(), 0.5D + moveVec.z());
+        poseStack.pushPose();
+        poseStack.scale(0.5F, 0.5F, 0.5F);
+        poseStack.pushPose();
+        poseStack.mulPose(new Quaternionf().rotateY((float) Math.toRadians(0.4F * Math.pow(animationTick, 2))));
+        state.artifactState.submit(poseStack, submitNodeCollector, light, overlay, 0);
+        poseStack.popPose();
+        poseStack.popPose();
+        poseStack.popPose();
 
     }
 }

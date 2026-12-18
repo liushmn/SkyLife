@@ -1,23 +1,19 @@
 package de.crafty.skylife.blockentities.machines.integrated;
 
 import de.crafty.lifecompat.api.energy.provider.AbstractEnergyProvider;
-import de.crafty.lifecompat.energy.block.BaseEnergyBlock;
-import de.crafty.skylife.block.machines.integrated.BlockMelterBlock;
-import de.crafty.skylife.block.machines.integrated.BriquetteGeneratorBlock;
+import de.crafty.skylife.block.machines.IUpgradableMachine;
 import de.crafty.skylife.block.machines.integrated.SolarPanelBlock;
 import de.crafty.skylife.registry.BlockEntityRegistry;
 import de.crafty.skylife.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
-
-import java.util.ArrayList;
-import java.util.List;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class SolarPanelBlockEntity extends AbstractEnergyProvider {
 
@@ -34,7 +30,7 @@ public class SolarPanelBlockEntity extends AbstractEnergyProvider {
 
     @Override
     public boolean isGenerating(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState) {
-        return serverLevel.canSeeSky(blockPos) && serverLevel.isDay();
+        return serverLevel.canSeeSky(blockPos) && serverLevel.isBrightOutside();
     }
 
     @Override
@@ -58,18 +54,33 @@ public class SolarPanelBlockEntity extends AbstractEnergyProvider {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
 
-        tag.putBoolean("upgraded", this.upgraded);
+
+        IUpgradableMachine<AbstractEnergyProvider> machine = (IUpgradableMachine<AbstractEnergyProvider>) state.getBlock();
+
+        Item currentUpgrade = machine.getCurrentUpgrade(state);
+        if (currentUpgrade != null)
+            Block.popResource(this.getLevel(), pos, new ItemStack(currentUpgrade));
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
-        this.upgraded = tag.getBoolean("upgraded");
+        output.putBoolean("upgraded", this.upgraded);
+
     }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+
+        this.upgraded = input.getBooleanOr("upgraded", false);
+
+    }
+
 
     public static void tick(Level level, BlockPos blockPos, BlockState blockState, SolarPanelBlockEntity blockEntity) {
         if (level.isClientSide())

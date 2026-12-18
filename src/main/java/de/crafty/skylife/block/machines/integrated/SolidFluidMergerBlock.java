@@ -65,6 +65,7 @@ public class SolidFluidMergerBlock extends BaseFluidEnergyBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(IO_TOP, IO_BOTTOM, IO_LEFT, IO_RIGHT, IO_FRONT, IO_BACK, ENERGY);
     }
 
@@ -123,17 +124,6 @@ public class SolidFluidMergerBlock extends BaseFluidEnergyBlock {
         }
 
         return result;
-    }
-
-    @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if(blockState.is(blockState2.getBlock())) {
-            super.onRemove(blockState, level, blockPos, blockState2, bl);
-            return;
-        }
-        Containers.dropContentsOnDestroy(blockState, blockState2, level, blockPos);
-
-        super.onRemove(blockState, level, blockPos, blockState2, bl);
     }
 
 

@@ -9,11 +9,14 @@ import de.crafty.skylife.registry.DataComponentTypeRegistry;
 import de.crafty.skylife.registry.ItemRegistry;
 import de.crafty.skylife.item.MobOrbItem;
 import de.crafty.skylife.util.ClassUtils;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Optional;
 
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -23,7 +26,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
@@ -67,8 +70,8 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                     conditions.add(TransformCondition.decodeCondition(e1.getAsJsonObject()));
                 });
                 SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.tryParse(transformation.get("sound").getAsString()));
-                ItemStack remainder = transformation.get("remainder").getAsJsonObject().isEmpty() ? ItemStack.EMPTY : ItemStack.CODEC.decode(JsonOps.INSTANCE, transformation.get("remainder").getAsJsonObject()).getOrThrow().getFirst();
-                ItemStack representable = transformation.has("representable") ? ItemStack.CODEC.decode(JsonOps.INSTANCE, transformation.getAsJsonObject("representable")).getOrThrow().getFirst() : null;
+                Optional<ItemStackTemplate> remainder = transformation.get("remainder").getAsJsonObject().isEmpty() ? Optional.empty() : Optional.of(ItemStackTemplate.CODEC.decode(JsonOps.INSTANCE, transformation.get("remainder").getAsJsonObject()).getOrThrow().getFirst());
+                Optional<ItemStackTemplate> representable = transformation.has("representable") ? Optional.of(ItemStackTemplate.CODEC.decode(JsonOps.INSTANCE, transformation.getAsJsonObject("representable")).getOrThrow().getFirst()) : Optional.empty();
                 transformations.add(new BlockTransformation(block, result, conditions, sound, remainder, representable));
             });
             blockTransformations.put(item, transformations);
@@ -89,9 +92,9 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                 });
                 transformation.add("conditions", conditions);
                 transformation.addProperty("sound", BuiltInRegistries.SOUND_EVENT.wrapAsHolder(blockTransformation.sound()).getRegisteredName());
-                transformation.add("remainder", blockTransformation.remainder() == ItemStack.EMPTY ? new JsonObject() : ItemStack.CODEC.encode(blockTransformation.remainder(), JsonOps.INSTANCE, new JsonObject()).getOrThrow());
-                if(blockTransformation.representable() != null)
-                    transformation.add("representable", ItemStack.CODEC.encode(blockTransformation.representable(), JsonOps.INSTANCE, new JsonObject()).getOrThrow());
+                transformation.add("remainder", blockTransformation.remainder().isEmpty() ? new JsonObject() : ItemStackTemplate.CODEC.encode(blockTransformation.remainder().get(), JsonOps.INSTANCE, new JsonObject()).getOrThrow());
+                if (blockTransformation.representable().isPresent())
+                    transformation.add("representable", ItemStackTemplate.CODEC.encode(blockTransformation.representable().get(), JsonOps.INSTANCE, new JsonObject()).getOrThrow());
                 transformations.add(transformation);
             });
             this.data().add(BuiltInRegistries.ITEM.wrapAsHolder(item).getRegisteredName(), transformations);
@@ -112,7 +115,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                 Blocks.ROOTED_DIRT.defaultBlockState(),
                 List.of(),
                 SoundEvents.ROOTED_DIRT_PLACE,
-                ItemStack.EMPTY
+                Optional.empty()
         ));
 
         this.registerTransformation(Items.WHEAT_SEEDS, new BlockTransformation(
@@ -120,7 +123,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                 Blocks.GRASS_BLOCK.defaultBlockState(),
                 List.of(TransformCondition.side(Direction.UP)),
                 SoundEvents.GRASS_HIT,
-                ItemStack.EMPTY
+                Optional.empty()
         ));
 
         this.registerTransformation(Items.CRIMSON_FUNGUS, new BlockTransformation(
@@ -128,7 +131,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                 Blocks.CRIMSON_NYLIUM.defaultBlockState(),
                 List.of(TransformCondition.side(Direction.UP), TransformCondition.crouching(false)),
                 SoundEvents.NETHERRACK_PLACE,
-                ItemStack.EMPTY
+                Optional.empty()
         ));
 
         this.registerTransformation(Items.WARPED_FUNGUS, new BlockTransformation(
@@ -136,7 +139,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                 Blocks.WARPED_NYLIUM.defaultBlockState(),
                 List.of(TransformCondition.side(Direction.UP), TransformCondition.crouching(false)),
                 SoundEvents.NETHERRACK_PLACE,
-                ItemStack.EMPTY
+                Optional.empty()
         ));
 
         this.registerTransformation(ItemRegistry.ROTTEN_MIXTURE, new BlockTransformation(
@@ -144,7 +147,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                 Blocks.MOSS_BLOCK.defaultBlockState(),
                 List.of(),
                 SoundEvents.MOSS_STEP,
-                ItemStack.EMPTY
+                Optional.empty()
         ));
 
         this.registerTransformation(Items.COAL, new BlockTransformation(
@@ -152,7 +155,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                 Blocks.BLACKSTONE.defaultBlockState(),
                 List.of(),
                 SoundEvents.STONE_PLACE,
-                ItemStack.EMPTY
+                Optional.empty()
         ));
 
         this.registerTransformation(ItemRegistry.MOB_ORB,
@@ -161,7 +164,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                         BlockRegistry.GHAST_BLOCK.defaultBlockState(),
                         List.of(TransformCondition.mobOrb(EntityType.GHAST)),
                         SoundEvents.GHAST_DEATH,
-                        new ItemStack(ItemRegistry.MOB_ORB),
+                        template(ItemRegistry.MOB_ORB),
                         createDisplayableMobOrb(EntityType.GHAST)
                 ),
                 new BlockTransformation(
@@ -169,7 +172,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                         BlockRegistry.PHANTOM_BLOCK.defaultBlockState(),
                         List.of(TransformCondition.mobOrb(EntityType.PHANTOM)),
                         SoundEvents.PHANTOM_AMBIENT,
-                        new ItemStack(ItemRegistry.MOB_ORB),
+                        template(ItemRegistry.MOB_ORB),
                         createDisplayableMobOrb(EntityType.PHANTOM)
                 ),
                 new BlockTransformation(
@@ -177,7 +180,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                         Blocks.PALE_OAK_LOG.defaultBlockState(),
                         List.of(TransformCondition.mobOrb(EntityType.SKELETON)),
                         SoundEvents.SKELETON_AMBIENT,
-                        new ItemStack(ItemRegistry.MOB_ORB),
+                        template(ItemRegistry.MOB_ORB),
                         createDisplayableMobOrb(EntityType.SKELETON)
                 ),
                 new BlockTransformation(
@@ -185,7 +188,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                         Blocks.PALE_OAK_WOOD.defaultBlockState(),
                         List.of(TransformCondition.mobOrb(EntityType.SKELETON)),
                         SoundEvents.SKELETON_AMBIENT,
-                        new ItemStack(ItemRegistry.MOB_ORB),
+                        template(ItemRegistry.MOB_ORB),
                         createDisplayableMobOrb(EntityType.SKELETON)
                 ),
                 new BlockTransformation(
@@ -193,7 +196,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                         Blocks.PALE_OAK_PLANKS.defaultBlockState(),
                         List.of(TransformCondition.mobOrb(EntityType.SKELETON)),
                         SoundEvents.SKELETON_AMBIENT,
-                        new ItemStack(ItemRegistry.MOB_ORB),
+                        template(ItemRegistry.MOB_ORB),
                         createDisplayableMobOrb(EntityType.SKELETON)
                 ),
                 new BlockTransformation(
@@ -201,7 +204,7 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                         Blocks.PALE_OAK_SAPLING.defaultBlockState(),
                         List.of(TransformCondition.mobOrb(EntityType.SKELETON)),
                         SoundEvents.SKELETON_AMBIENT,
-                        new ItemStack(ItemRegistry.MOB_ORB),
+                        template(ItemRegistry.MOB_ORB),
                         createDisplayableMobOrb(EntityType.SKELETON)
                 ),
                 new BlockTransformation(
@@ -209,25 +212,37 @@ public class BlockTransformationConfig extends AbstractSkyLifeConfig {
                         Blocks.PALE_MOSS_BLOCK.defaultBlockState(),
                         List.of(TransformCondition.mobOrb(EntityType.SKELETON)),
                         SoundEvents.SKELETON_AMBIENT,
-                        new ItemStack(ItemRegistry.MOB_ORB),
+                        template(ItemRegistry.MOB_ORB),
                         createDisplayableMobOrb(EntityType.SKELETON)
                 )
         );
     }
 
-    private static ItemStack createDisplayableMobOrb(EntityType<?> entityType){
+    
+    private static Optional<ItemStackTemplate> template(Item item){
+        return Optional.of(new ItemStackTemplate(item));
+    } 
+    
+    private static Optional<ItemStackTemplate> createDisplayableMobOrb(EntityType<?> entityType) {
 
-        ItemStack stack = new ItemStack(ItemRegistry.MOB_ORB);
-        CompoundTag tag = stack.getOrDefault(DataComponentTypeRegistry.SAVED_ENTITY, CustomData.EMPTY).copyTag();
+
+        CompoundTag tag = new CompoundTag();
         tag.putString("id", EntityType.getKey(entityType).toString());
-        stack.set(DataComponentTypeRegistry.SAVED_ENTITY, CustomData.of(tag));
-        return stack;
+
+        DataComponentPatch.Builder builder = DataComponentPatch.builder();
+        builder.set(DataComponentTypeRegistry.SAVED_ENTITY, CustomData.of(tag));
+
+        ItemStackTemplate stack = new ItemStackTemplate(ItemRegistry.MOB_ORB, builder.build());
+
+        return Optional.of(stack);
     }
 
-    public record BlockTransformation(Block block, BlockState result, List<TransformCondition> conditions, SoundEvent sound, ItemStack remainder, ItemStack representable) {
+    public record BlockTransformation(Block block, BlockState result, List<TransformCondition> conditions,
+                                      SoundEvent sound, Optional<ItemStackTemplate> remainder,
+                                      Optional<ItemStackTemplate> representable) {
 
-        public BlockTransformation(Block block, BlockState result, List<TransformCondition> conditions, SoundEvent sound, ItemStack remainder){
-            this(block, result, conditions, sound, remainder, null);
+        public BlockTransformation(Block block, BlockState result, List<TransformCondition> conditions, SoundEvent sound, Optional<ItemStackTemplate> remainder) {
+            this(block, result, conditions, sound, remainder, Optional.empty());
         }
     }
 

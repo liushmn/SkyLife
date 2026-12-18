@@ -1,15 +1,15 @@
 package de.crafty.skylife.item;
 
 import de.crafty.skylife.registry.TagRegistry;
-import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ToolMaterial;
 
-public class HammerItem extends DiggerItem {
+public class HammerItem extends Item {
 
     private final ToolMaterial material;
 
-    public HammerItem(ToolMaterial toolMaterial, float f, float g, Properties properties) {
-        super(toolMaterial, TagRegistry.MINEABLE_WITH_HAMMER, f, g, properties);
+    public HammerItem(ToolMaterial toolMaterial, float attackDamage, float attackSpeed, Properties properties) {
+        super(properties.tool(toolMaterial, TagRegistry.MINEABLE_WITH_HAMMER, attackDamage, attackSpeed, 0.0F));
 
         this.material = toolMaterial;
     }

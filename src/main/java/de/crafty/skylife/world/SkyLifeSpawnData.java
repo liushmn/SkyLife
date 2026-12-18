@@ -1,42 +1,39 @@
 package de.crafty.skylife.world;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.crafty.skylife.SkyLife;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.level.Level;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 
-public class SkyLifeWorldDataLoader extends SavedData {
+public class SkyLifeSpawnData extends SavedData {
+
+    public static final Codec<SkyLifeSpawnData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            CompoundTag.CODEC.fieldOf("spawns").forGetter(SkyLifeSpawnData::createSpawnTag)
+
+    ).apply(instance, SkyLifeSpawnData::fromNbt));
+
+    public static final SavedDataType<SkyLifeSpawnData> TYPE = new SavedDataType<SkyLifeSpawnData>(
+            Identifier.fromNamespaceAndPath(SkyLife.MODID, "spawns"), SkyLifeSpawnData::new, CODEC, null
+    );
 
     private HashMap<BlockPos, UUID> spawns = new HashMap<>();
 
-    public static SavedData.Factory<SkyLifeWorldDataLoader> getPersistentStateType() {
-        return new SavedData.Factory<>(SkyLifeWorldDataLoader::new, SkyLifeWorldDataLoader::fromNbt, null);
+    public static SkyLifeSpawnData fromNbt(CompoundTag tag){
+        SkyLifeSpawnData spawnData = new SkyLifeSpawnData();
+        spawnData.loadSpawnsFromTag(tag.getCompoundOrEmpty("originalSpawns"));
+        return spawnData;
     }
 
-    @Override
-    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        tag.put("originalSpawns", this.createSpawnTag());
-        return tag;
-    }
-
-    public static SkyLifeWorldDataLoader fromNbt(CompoundTag tag, HolderLookup.Provider registryLookup){
-        SkyLifeWorldDataLoader loader = new SkyLifeWorldDataLoader();
-        loader.loadSpawnsFromTag(tag.getCompound("originalSpawns"));
-        return loader;
-    }
-
-    public static SkyLifeWorldDataLoader getInstance(MinecraftServer server){
-
-        DimensionDataStorage persistentStateManager = server.getLevel(Level.OVERWORLD).getDataStorage();
-        return persistentStateManager.computeIfAbsent(SkyLifeWorldDataLoader.getPersistentStateType(), SkyLife.MODID);
-    }
 
     private CompoundTag createSpawnTag(){
         CompoundTag spawnTag = new CompoundTag();
@@ -57,10 +54,13 @@ public class SkyLifeWorldDataLoader extends SavedData {
 
         HashMap<BlockPos, UUID> spawns = new HashMap<>();
 
-        tag.getAllKeys().forEach(encodedBlockPos -> {
+        tag.keySet().forEach(encodedBlockPos -> {
             String[] split = encodedBlockPos.split(";");
             BlockPos pos = new BlockPos(Integer.parseInt(split[1]), Integer.parseInt(split[2]), Integer.parseInt(split[3]));
-            UUID uuid = tag.getString(encodedBlockPos).isEmpty() ? null : UUID.fromString(tag.getString(encodedBlockPos));
+            if(tag.getStringOr(encodedBlockPos, "").isEmpty())
+                return;
+
+            UUID uuid = tag.getString(encodedBlockPos).isEmpty() ? null : UUID.fromString(tag.getStringOr(encodedBlockPos, ""));
             spawns.put(pos, uuid);
         });
         this.spawns = spawns;

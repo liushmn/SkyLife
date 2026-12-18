@@ -120,7 +120,7 @@ public class EivIntegration implements IExtendedItemViewIntegration {
 
             SkyLifeConfigs.BLOCK_TRANSFORMATION.getTransformations().forEach((converter, blockTransformations) -> {
                 blockTransformations.forEach(blockTransformation -> {
-                    list.add(new BlockTransformationServerRecipe(blockTransformation.block(), blockTransformation.representable() == null ? new ItemStack(converter) : blockTransformation.representable(), blockTransformation.result().getBlock()));
+                    list.add(new BlockTransformationServerRecipe(blockTransformation.block(), blockTransformation.representable().isEmpty() ? new ItemStack(converter) : blockTransformation.representable().get().create(), blockTransformation.result().getBlock()));
                 });
             });
 

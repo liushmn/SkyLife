@@ -1,84 +1,111 @@
 package de.crafty.skylife.blockentities.renderer.machines;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import de.crafty.lifecompat.energy.blockentity.renderer.SimpleEnergyBlockRenderer;
 import de.crafty.skylife.blockentities.machines.integrated.SolidFluidMergerBlockEntity;
+import de.crafty.skylife.blockentities.renderer.state.machine.SolidFluidMergerRenderState;
 import de.crafty.skylife.registry.ItemRegistry;
 import de.crafty.skylife.util.RenderUtils;
+import de.crafty.skylife.util.SkyLifeRenderUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.impl.client.rendering.fluid.FluidRenderHandlerRegistryImpl;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 import java.awt.*;
 
 @Environment(EnvType.CLIENT)
-public class SolidFluidMergerRenderer extends SimpleEnergyBlockRenderer<SolidFluidMergerBlockEntity> {
+public class SolidFluidMergerRenderer extends SimpleEnergyBlockRenderer<SolidFluidMergerBlockEntity, SolidFluidMergerRenderState> {
 
-    private ItemRenderer itemRenderer;
+    private ItemModelResolver itemModelResolver;
 
     public SolidFluidMergerRenderer(BlockEntityRendererProvider.Context ctx) {
         super(ctx);
 
-        this.itemRenderer = ctx.getItemRenderer();
+        this.itemModelResolver = ctx.itemModelResolver();
     }
 
     @Override
-    public void render(SolidFluidMergerBlockEntity merger, float partialTicks, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay) {
+    public SolidFluidMergerRenderState createRenderState() {
+        return new SolidFluidMergerRenderState();
+    }
 
-        if (merger.getLevel() == null)
-            return;
+    @Override
+    public void extractRenderState(SolidFluidMergerBlockEntity blockEntity, SolidFluidMergerRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+
+        state.mergerState = blockEntity.getBlockState();
+        state.working = blockEntity.isWorking();
+        state.fluid = blockEntity.getFluid();
+        state.volume = blockEntity.getVolume();
+        state.capacity = blockEntity.getFluidCapacity();
+
+        state.progress = blockEntity.getProgress();
+        state.totalMergingTime = blockEntity.getTotalMergingTime();
+
+        state.tint = blockEntity.getFluid() == Fluids.WATER && Minecraft.getInstance().level != null ? new Color(BiomeColors.getAverageWaterColor(Minecraft.getInstance().level, blockEntity.getBlockPos())).getRGB() : -1;
+
+        state.ingredient = blockEntity.getItem(0);
+
+        this.itemModelResolver.updateForTopItem(state.ingredientItemState, blockEntity.getItem(0), ItemDisplayContext.GROUND, blockEntity.getLevel(), null, (int) blockEntity.getBlockPos().asLong());
+
+        this.itemModelResolver.updateForTopItem(state.outputItemState, blockEntity.getItem(1), ItemDisplayContext.GROUND, blockEntity.getLevel(), null, (int) blockEntity.getBlockPos().asLong() + 1);
+
+    }
+
+    @Override
+    public void submit(SolidFluidMergerRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
 
         LocalPlayer player = Minecraft.getInstance().player;
 
         if (player != null && player.isHolding(ItemRegistry.MACHINE_KEY)) {
             for (Direction side : Direction.values()) {
-                this.renderIOSideCentered(merger.getBlockState(), side, poseStack, multiBufferSource, light, overlay);
+                this.submitIOSideCentered(state.mergerState, side, poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY);
             }
         }
 
 
-        this.renderFluidTank(merger, poseStack, multiBufferSource, light, overlay);
-        this.renderItem(merger, poseStack, multiBufferSource, light, overlay);
-        this.renderFluidAnim(merger, poseStack, multiBufferSource, light, overlay);
+        this.renderFluidTank(state, poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY);
+        this.renderItems(state, poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY);
+        this.renderFluidAnim(state, poseStack, submitNodeCollector, state.lightCoords);
     }
 
+    private void renderFluidAnim(SolidFluidMergerRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light) {
 
-    private void renderFluidAnim(SolidFluidMergerBlockEntity merger, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay) {
 
-
-        if (!merger.isWorking())
+        if (!state.working)
             return;
 
-        Fluid fluid = merger.getFluid();
+        Fluid fluid = state.fluid;
         if (fluid == Fluids.EMPTY)
             return;
 
-        TextureAtlasSprite sprite = FluidRenderHandlerRegistryImpl.INSTANCE.get(fluid).getFluidSprites(null, null, fluid.defaultFluidState())[0];
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.translucent());
-        int color = merger.getFluid() == Fluids.WATER ? new Color(BiomeColors.getAverageWaterColor(merger.getLevel(), merger.getBlockPos())).getRGB() : -1;
+        //TODO check whether still texture is correct
+        TextureAtlasSprite sprite = SkyLifeRenderUtils.getStillFluidTexture(fluid);
 
-        float progression = (float) merger.getProgress() / (float) merger.getTotalMergingTime();
+        float progression = state.progress / (float) state.totalMergingTime;
         float fluidHeight = px(1.0F + 1.5F * progression);
 
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vertexConsumer,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.UP,
                 px(1.0F),
@@ -90,7 +117,7 @@ public class SolidFluidMergerRenderer extends SimpleEnergyBlockRenderer<SolidFlu
                 px(1.0F),
                 px(14.0F),
                 px(14.0F),
-                color,
+                state.tint,
                 light
         );
 
@@ -99,23 +126,24 @@ public class SolidFluidMergerRenderer extends SimpleEnergyBlockRenderer<SolidFlu
         float jetHeight = px(8.0F) - (fluidHeight - px(1.0F));
 
         poseStack.pushPose();
-        this.renderJetStream(poseStack, vertexConsumer, sprite, color, light, fluidHeight, jetHeight);
+        this.renderJetStream(poseStack, submitNodeCollector, sprite, state.tint, light, fluidHeight, jetHeight);
         poseStack.translate(px(10.0F), 0.0F, 0.0F);
-        this.renderJetStream(poseStack, vertexConsumer, sprite, color, light, fluidHeight, jetHeight);
+        this.renderJetStream(poseStack, submitNodeCollector, sprite, state.tint, light, fluidHeight, jetHeight);
         poseStack.translate(0.0F, 0.0F, px(10.0F));
-        this.renderJetStream(poseStack, vertexConsumer, sprite, color, light, fluidHeight, jetHeight);
+        this.renderJetStream(poseStack, submitNodeCollector, sprite, state.tint, light, fluidHeight, jetHeight);
         poseStack.translate(px(-10.0F), 0.0F, 0.0F);
-        this.renderJetStream(poseStack, vertexConsumer, sprite, color, light, fluidHeight, jetHeight);
+        this.renderJetStream(poseStack, submitNodeCollector, sprite, state.tint, light, fluidHeight, jetHeight);
         poseStack.popPose();
     }
 
-    private void renderJetStream(PoseStack poseStack, VertexConsumer vertexConsumer, TextureAtlasSprite sprite, int color, int light, float lowerY, float jetHeight) {
+    private void renderJetStream(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TextureAtlasSprite sprite, int color, int light, float lowerY, float jetHeight) {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(45.0F));
         poseStack.translate(px(-3.0F), 0.0F, px(1.25F));
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vertexConsumer,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.NORTH,
                 px(2.0F),
@@ -136,8 +164,9 @@ public class SolidFluidMergerRenderer extends SimpleEnergyBlockRenderer<SolidFlu
         poseStack.mulPose(Axis.YP.rotationDegrees(45.0F));
         poseStack.translate(px(-1.0F), 0.0F, px(1.25F));
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vertexConsumer,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.EAST,
                 px(2.0F),
@@ -158,8 +187,9 @@ public class SolidFluidMergerRenderer extends SimpleEnergyBlockRenderer<SolidFlu
         poseStack.mulPose(Axis.YP.rotationDegrees(45.0F));
         poseStack.translate(px(-3.0F), 0.0F, px(1.25F));
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vertexConsumer,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.WEST,
                 px(2.0F),
@@ -180,8 +210,9 @@ public class SolidFluidMergerRenderer extends SimpleEnergyBlockRenderer<SolidFlu
         poseStack.mulPose(Axis.YP.rotationDegrees(45.0F));
         poseStack.translate(px(-3.0F), 0.0F, px(3.25F));
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                vertexConsumer,
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 sprite,
                 Direction.SOUTH,
                 px(2.0F),
@@ -199,126 +230,157 @@ public class SolidFluidMergerRenderer extends SimpleEnergyBlockRenderer<SolidFlu
         poseStack.popPose();
     }
 
-    private void renderItem(SolidFluidMergerBlockEntity merger, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay) {
+    private void renderItems(SolidFluidMergerRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
+        boolean bothEmpty = state.ingredientItemState.isEmpty() && state.outputItemState.isEmpty();
+        boolean bothPresent = !state.ingredientItemState.isEmpty() && !state.outputItemState.isEmpty();
 
-        if (merger.getItem(0).isEmpty())
+        if (bothEmpty)
             return;
 
-        ItemStack ingredient = merger.getItem(0);
-        ItemStack firstResult = merger.getRecipeOutputs().isEmpty() ? ItemStack.EMPTY : merger.getRecipeOutputs().getFirst();
+
+        if (!bothPresent) {
+            poseStack.pushPose();
+
+            poseStack.translate(0.5F, px(2.0F), 0.5F + px(1.5F));
+            poseStack.scale(0.5F, 0.5F, 0.5F);
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90));
+
+            state.ingredientItemState.submit(poseStack, submitNodeCollector, light, overlay, 0);
+            state.outputItemState.submit(poseStack, submitNodeCollector, light, overlay, 0);
+
+            poseStack.popPose();
+            return;
+        }
 
         poseStack.pushPose();
-        poseStack.translate(0.5F, px(2.0F), 0.5F - px(1.0F));
+
+        poseStack.translate(0.5F - px(1.0F), px(2.0F), 0.5F + px(1.5F) - px(2.0F));
         poseStack.scale(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(Axis.XP.rotationDegrees(90));
-        this.itemRenderer.renderStatic(ingredient, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, poseStack, multiBufferSource, merger.getLevel(), (int) merger.getBlockPos().asLong());
+        poseStack.mulPose(Axis.XP.rotationDegrees(-90));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(45));
+
+        state.ingredientItemState.submit(poseStack, submitNodeCollector, light, overlay, 0);
+
         poseStack.popPose();
-    }
-
-    private void renderFluidTank(SolidFluidMergerBlockEntity merger, PoseStack poseStack, MultiBufferSource multiBufferSource, int light, int overlay) {
-        if (merger.getFluid() == Fluids.EMPTY)
-            return;
-
-        TextureAtlasSprite spriteStill = FluidRenderHandlerRegistryImpl.INSTANCE.get(merger.getFluid()).getFluidSprites(merger.getLevel(), null, merger.getFluid().defaultFluidState())[0];
-        int color = merger.getFluid() == Fluids.WATER ? new Color(BiomeColors.getAverageWaterColor(merger.getLevel(), merger.getBlockPos())).getRGB() : -1;
-
-        float fillStatus = (float) merger.getVolume() / (float) merger.getFluidCapacity();
-
-        if (fillStatus < 1.0F)
-            RenderUtils.renderTexturedPlane(
-                    poseStack.last(),
-                    multiBufferSource.getBuffer(RenderType.translucent()),
-                    spriteStill,
-                    Direction.UP,
-                    px(1.0F + 0.01F),
-                    px(11.01F + (4.0F - 0.02F) * fillStatus),
-                    px(1.0F + 0.01F),
-                    px(14.0F - 0.02F),
-                    px(14.0F - 0.02F),
-                    px(1.0F + 0.01F),
-                    px(1.0F + 0.01F),
-                    px(14.0F - 0.02F),
-                    px(14.0F - 0.02F),
-                    color,
-                    light
-            );
 
 
-        //Sides
+        poseStack.pushPose();
+        poseStack.translate(0.5F + px(0.5F), px(2.0F), 0.5F + px(1.5F));
+        poseStack.scale(0.5F, 0.5F, 0.5F);
+        poseStack.mulPose(Axis.XP.rotationDegrees(-90));
+        poseStack.mulPose(Axis.ZN.rotationDegrees(45));
+        state.outputItemState.submit(poseStack, submitNodeCollector, light, overlay, 0);
+        poseStack.popPose();
+}
+
+private void renderFluidTank(SolidFluidMergerRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay) {
+    if (state.fluid == Fluids.EMPTY)
+        return;
+
+    TextureAtlasSprite spriteStill = SkyLifeRenderUtils.getStillFluidTexture(state.fluid);
+
+    float fillStatus = state.volume / state.capacity;
+
+    if (fillStatus < 1.0F)
         RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                multiBufferSource.getBuffer(RenderType.translucent()),
+                poseStack,
+                RenderTypes.translucentMovingBlock(),
+                submitNodeCollector,
                 spriteStill,
-                Direction.NORTH,
+                Direction.UP,
                 px(1.0F + 0.01F),
-                px(11.0F + 0.01F),
+                px(11.01F + (4.0F - 0.02F) * fillStatus),
                 px(1.0F + 0.01F),
                 px(14.0F - 0.02F),
-                px((4.0F - 0.02F) * fillStatus),
-                px(1.0F + 0.01F),
-                px(0.01F),
                 px(14.0F - 0.02F),
-                px((4.0F - 0.02F) * fillStatus),
-                color,
+                px(1.0F + 0.01F),
+                px(1.0F + 0.01F),
+                px(14.0F - 0.02F),
+                px(14.0F - 0.02F),
+                state.tint,
                 light
         );
 
-        RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                multiBufferSource.getBuffer(RenderType.translucent()),
-                spriteStill,
-                Direction.SOUTH,
-                px(1.0F + 0.01F),
-                px(11.0F + 0.01F),
-                px(15.0F - 0.01F),
-                px(14.0F - 0.02F),
-                px((4.0F - 0.02F) * fillStatus),
-                px(1.0F + 0.01F),
-                px(0.01F),
-                px(14.0F - 0.02F),
-                px((4.0F - 0.02F) * fillStatus),
-                color,
-                light
-        );
 
-        RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                multiBufferSource.getBuffer(RenderType.translucent()),
-                spriteStill,
-                Direction.EAST,
-                px(15.0F - 0.01F),
-                px(11.0F + 0.01F),
-                px(1.0F + 0.01F),
-                px(14.0F - 0.02F),
-                px((4.0F - 0.02F) * fillStatus),
-                px(1.0F + 0.01F),
-                px(0.01F),
-                px(14.0F - 0.02F),
-                px((4.0F - 0.02F) * fillStatus),
-                color,
-                light
-        );
+    //Sides
+    RenderUtils.renderTexturedPlane(
+            poseStack,
+            RenderTypes.translucentMovingBlock(),
+            submitNodeCollector,
+            spriteStill,
+            Direction.NORTH,
+            px(1.0F + 0.01F),
+            px(11.0F + 0.01F),
+            px(1.0F + 0.01F),
+            px(14.0F - 0.02F),
+            px((4.0F - 0.02F) * fillStatus),
+            px(1.0F + 0.01F),
+            px(0.01F),
+            px(14.0F - 0.02F),
+            px((4.0F - 0.02F) * fillStatus),
+            state.tint,
+            light
+    );
 
-        RenderUtils.renderTexturedPlane(
-                poseStack.last(),
-                multiBufferSource.getBuffer(RenderType.translucent()),
-                spriteStill,
-                Direction.WEST,
-                px(1.0F + 0.01F),
-                px(11.0F + 0.01F),
-                px(1.0F + 0.01F),
-                px(14.0F - 0.02F),
-                px((4.0F - 0.02F) * fillStatus),
-                px(1.0F + 0.01F),
-                px(0.01F),
-                px(14.0F - 0.02F),
-                px((4.0F - 0.02F) * fillStatus),
-                color,
-                light
-        );
-    }
+    RenderUtils.renderTexturedPlane(
+            poseStack,
+            RenderTypes.translucentMovingBlock(),
+            submitNodeCollector,
+            spriteStill,
+            Direction.SOUTH,
+            px(1.0F + 0.01F),
+            px(11.0F + 0.01F),
+            px(15.0F - 0.01F),
+            px(14.0F - 0.02F),
+            px((4.0F - 0.02F) * fillStatus),
+            px(1.0F + 0.01F),
+            px(0.01F),
+            px(14.0F - 0.02F),
+            px((4.0F - 0.02F) * fillStatus),
+            state.tint,
+            light
+    );
 
-    private float px(float amount) {
-        return 1.0F / 16.0F * amount;
-    }
+    RenderUtils.renderTexturedPlane(
+            poseStack,
+            RenderTypes.translucentMovingBlock(),
+            submitNodeCollector,
+            spriteStill,
+            Direction.EAST,
+            px(15.0F - 0.01F),
+            px(11.0F + 0.01F),
+            px(1.0F + 0.01F),
+            px(14.0F - 0.02F),
+            px((4.0F - 0.02F) * fillStatus),
+            px(1.0F + 0.01F),
+            px(0.01F),
+            px(14.0F - 0.02F),
+            px((4.0F - 0.02F) * fillStatus),
+            state.tint,
+            light
+    );
+
+    RenderUtils.renderTexturedPlane(
+            poseStack,
+            RenderTypes.translucentMovingBlock(),
+            submitNodeCollector,
+            spriteStill,
+            Direction.WEST,
+            px(1.0F + 0.01F),
+            px(11.0F + 0.01F),
+            px(1.0F + 0.01F),
+            px(14.0F - 0.02F),
+            px((4.0F - 0.02F) * fillStatus),
+            px(1.0F + 0.01F),
+            px(0.01F),
+            px(14.0F - 0.02F),
+            px((4.0F - 0.02F) * fillStatus),
+            state.tint,
+            light
+    );
+}
+
+private float px(float amount) {
+    return 1.0F / 16.0F * amount;
+}
 }

@@ -51,6 +51,7 @@ public class ItemRegistry {
 
     public static final Item WOODEN_HAMMER = register("wooden_hammer", properties -> new HammerItem(ToolMaterial.WOOD, 6.5F, -3.2F, properties));
     public static final Item STONE_HAMMER = register("stone_hammer", properties -> new HammerItem(ToolMaterial.STONE, 6.5F, -3.2F, properties));
+    public static final Item COPPER_HAMMER = register("copper_hammer", properties -> new HammerItem(ToolMaterial.COPPER, 6.5F, -3.2F, properties));
     public static final Item IRON_HAMMER = register("iron_hammer", properties -> new HammerItem(ToolMaterial.IRON, 6.5F, -3.2F, properties));
     public static final Item GOLDEN_HAMMER = register("golden_hammer", properties -> new HammerItem(ToolMaterial.GOLD, 6.5F, -3.2F, properties));
     public static final Item DIAMOND_HAMMER = register("diamond_hammer", properties -> new HammerItem(ToolMaterial.DIAMOND, 6.5F, -3.2F, properties));

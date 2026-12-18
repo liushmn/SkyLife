@@ -25,6 +25,7 @@
 
   "item.skylife.wooden_hammer": "Wooden Hammer",
   "item.skylife.stone_hammer": "Stone Hammer",
+  "item.skylife.copper_hammer": "Copper Hammer",
   "item.skylife.iron_hammer": "Iron Hammer",
   "item.skylife.golden_hammer": "Golden Hammer",
   "item.skylife.diamond_hammer": "Diamond Hammer",
@@ -224,5 +225,6 @@
   "view.skylife.type.loot_gem.looting": "1 Lvl Looting",
   "view.skylife.type.item_melting": "Item Melting",
   "commands.skylife.reloaded": "Reload success",
-  "skylife.leaf.obtaining": "Obtained by breaking leaves with a hoe"
+  "skylife.leaf.obtaining": "Obtained by breaking leaves with a hoe",
+  "skylife.dragon_artifact.toolNotStrongEnough": "This axe is not strong enough"
 }

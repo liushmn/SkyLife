@@ -1,6 +1,10 @@
 package de.crafty.skylife.registry;
 
+import com.mojang.datafixers.types.Func;
+import de.crafty.lifecompat.component.LCDataComponents;
 import de.crafty.lifecompat.energy.block.BaseEnergyBlock;
+import de.crafty.lifecompat.energy.component.StoredEnergy;
+import de.crafty.lifecompat.fluid.block.BaseFluidContainerBlock;
 import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.block.*;
 import de.crafty.skylife.block.fluid.LiquidObsidianBlock;
@@ -10,6 +14,7 @@ import de.crafty.skylife.block.fluid.OilCauldron;
 import de.crafty.skylife.block.fluid.container.BasicFluidStorageBlock;
 import de.crafty.skylife.block.fluid.pipe.BasicFluidPipeBlock;
 import de.crafty.skylife.block.machines.integrated.*;
+import de.crafty.skylife.item.block.MachineBlockItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -41,8 +46,8 @@ public class BlockRegistry {
     public static final Block GRAVE_STONE = registerBlock("grave_stone", GraveStoneBlock::new, BlockBehaviour.Properties.of().noOcclusion().noLootTable().strength(0.5F).sound(SoundType.GRAVEL));
 
 
-    public static final Block GHAST_BLOCK = registerDefault("ghast_block", Block::new, BlockBehaviour.Properties.of().sound(SoundType.SAND).strength(1.0F));
-    public static final Block PHANTOM_BLOCK = registerDefault("phantom_block", Block::new, BlockBehaviour.Properties.of().sound(SoundType.SNOW).strength(1.0F));
+    public static final Block GHAST_BLOCK = registerDefault("ghast_block", Block::new, BlockBehaviour.Properties.of().sound(SoundType.SAND).strength(1.0F), new Item.Properties().rarity(Rarity.RARE));
+    public static final Block PHANTOM_BLOCK = registerDefault("phantom_block", Block::new, BlockBehaviour.Properties.of().sound(SoundType.SNOW).strength(1.0F), new Item.Properties().rarity(Rarity.RARE));
 
     public static final Block END_DIAMOND_ORE = registerDefault("end_diamond_ore", Block::new, BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(6.9F, 69.0F).lightLevel(value -> 5));
     public static final Block END_NETHERITE_ORE = registerDefault("end_netherite_ore", Block::new, BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(40.0F, 1200.0F).lightLevel(value -> 5));
@@ -59,17 +64,17 @@ public class BlockRegistry {
     public static final Block MELTING_OBSIDIAN = registerMeltingBlock("melting_obsidian", Blocks.OBSIDIAN);
 
     //Energy
-    public static final BaseEnergyBlock BRIQUETTE_GENERATOR = registerDefault("briquette_generator", BriquetteGeneratorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(state -> state.getValue(BriquetteGeneratorBlock.WORKING) ? 13 : 0));
-    public static final BaseEnergyBlock SOLAR_PANEL = registerDefault("solar_panel", SolarPanelBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 3.0F).requiresCorrectToolForDrops().noOcclusion());
-    public static final BaseEnergyBlock BLOCK_BREAKER = registerDefault("block_breaker", BlockBreakerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion());
-    public static final BaseEnergyBlock FLUID_PUMP = registerDefault("fluid_pump", FluidPumpBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion());
-    public static final BaseEnergyBlock SOLID_FLUID_MERGER = registerDefault("solid_fluid_merger", SolidFluidMergerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion());
-    public static final BaseEnergyBlock FLUX_FURNACE = registerDefault("flux_furnace", FluxFurnaceBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F).noOcclusion().lightLevel(value -> value.getValue(FluxFurnaceBlock.ACTIVE) ? 13 : 0));
-    public static final BaseEnergyBlock BLOCK_MELTER = registerDefault("block_melter", BlockMelterBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(state -> state.getValue(BlockMelterBlock.ENERGY) ? 10 : 0));
-    public static final BaseEnergyBlock OIL_PROCESSOR = registerDefault("oil_processor", OilProcessorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F).noOcclusion());
-    public static final BaseEnergyBlock LC_VP_STORAGE = registerDefault("lc_vp_storage", LowCapacityVPStorageBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion());
-    public static final BaseEnergyBlock MC_VP_STORAGE = registerDefault("mc_vp_storage", MediumCapacityVPStorageBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion());
-    public static final BaseEnergyBlock HC_VP_STORAGE = registerDefault("hc_vp_storage", HighCapacityVPStorageBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion());
+    public static final BaseEnergyBlock BRIQUETTE_GENERATOR = registerEnergyBlock("briquette_generator", BriquetteGeneratorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(state -> state.getValue(BriquetteGeneratorBlock.WORKING) ? 13 : 0));
+    public static final BaseEnergyBlock SOLAR_PANEL = registerEnergyBlock("solar_panel", SolarPanelBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.5F, 3.0F).requiresCorrectToolForDrops().noOcclusion());
+    public static final BaseEnergyBlock BLOCK_BREAKER = registerEnergyBlock("block_breaker", BlockBreakerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion());
+    public static final BaseEnergyBlock FLUID_PUMP = registerEnergyBlock("fluid_pump", FluidPumpBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion());
+    public static final BaseEnergyBlock SOLID_FLUID_MERGER = registerEnergyBlock("solid_fluid_merger", SolidFluidMergerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion());
+    public static final BaseEnergyBlock FLUX_FURNACE = registerEnergyBlock("flux_furnace", FluxFurnaceBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F).noOcclusion().lightLevel(value -> value.getValue(FluxFurnaceBlock.ACTIVE) ? 13 : 0));
+    public static final BaseEnergyBlock BLOCK_MELTER = registerEnergyBlock("block_melter", BlockMelterBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(state -> state.getValue(BlockMelterBlock.ENERGY) ? 10 : 0));
+    public static final BaseEnergyBlock OIL_PROCESSOR = registerEnergyBlock("oil_processor", OilProcessorBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F).noOcclusion());
+    public static final BaseEnergyBlock LC_VP_STORAGE = registerEnergyBlock("lc_vp_storage", LowCapacityVPStorageBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion());
+    public static final BaseEnergyBlock MC_VP_STORAGE = registerEnergyBlock("mc_vp_storage", MediumCapacityVPStorageBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion());
+    public static final BaseEnergyBlock HC_VP_STORAGE = registerEnergyBlock("hc_vp_storage", HighCapacityVPStorageBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0F, 4.0F).requiresCorrectToolForDrops().noOcclusion());
 
     public static final Block BASIC_ENERGY_CABLE = registerDefault("basic_energy_cable", BasicEnergyCableBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.5F).noOcclusion());
     public static final Block IMPROVED_ENERGY_CABLE = registerDefault("improved_energy_cable", ImprovedEnergyCableBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.75F).noOcclusion(), new Item.Properties().rarity(Rarity.COMMON));
@@ -78,10 +83,10 @@ public class BlockRegistry {
     public static final Block OILY_STONE = registerDefault("oily_stone", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.COAL_ORE));
 
     //Liquids
-    public static final Block MOLTEN_OBSIDIAN = registerBlock("molten_obsidian", properties ->  new LiquidObsidianBlock(FluidRegistry.MOLTEN_OBSIDIAN, properties), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).replaceable().noCollission().strength(1000.0F).pushReaction(PushReaction.DESTROY).noLootTable().liquid().sound(SoundType.EMPTY));
+    public static final Block MOLTEN_OBSIDIAN = registerBlock("molten_obsidian", properties ->  new LiquidObsidianBlock(FluidRegistry.MOLTEN_OBSIDIAN, properties), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).replaceable().noCollision().strength(1000.0F).pushReaction(PushReaction.DESTROY).noLootTable().liquid().sound(SoundType.EMPTY));
     public static final Block MOLTEN_OBSIDIAN_CAULDRON = registerBlock("molten_obsidian_cauldron", MoltenObsidianCauldron::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON));
 
-    public static final Block OIL = registerBlock("oil", properties ->  new LiquidOilBlock(FluidRegistry.OIL, properties), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).replaceable().noCollission().strength(1.0F).pushReaction(PushReaction.DESTROY).noLootTable().liquid().sound(SoundType.EMPTY));
+    public static final Block OIL = registerBlock("oil", properties ->  new LiquidOilBlock(FluidRegistry.OIL, properties), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).replaceable().noCollision().strength(1.0F).pushReaction(PushReaction.DESTROY).noLootTable().liquid().sound(SoundType.EMPTY));
     public static final Block OIL_CAULDRON = registerBlock("oil_cauldron", OilCauldron::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON));
 
     //Fluid Blocks
@@ -96,6 +101,13 @@ public class BlockRegistry {
         BLOCK_LIST.put(location, block);
         return Registry.register(BuiltInRegistries.BLOCK, key, block);
     }
+
+    private static <T extends BaseEnergyBlock> T registerEnergyBlock(String id, Function<BlockBehaviour.Properties, T> blockFactory, BlockBehaviour.Properties properties){
+        T block = registerBlock(id, blockFactory, properties);
+        registerBlockItem(id, properties1 -> new BlockItem(block, properties1), new Item.Properties().component(LCDataComponents.STORED_ENERGY, StoredEnergy.withCapacity(block.getEnergyBlockType(), block.getCapacity())));
+        return block;
+    }
+
     private static <T extends Block> T registerDefault(String id, Function<BlockBehaviour.Properties, T> blockFactory, BlockBehaviour.Properties properties) {
         return registerDefault(id, blockFactory, properties, new Item.Properties());
     }
@@ -106,6 +118,17 @@ public class BlockRegistry {
         return block;
     }
 
+    private static <T extends Block, S extends BlockItem> T registerWithBlockItem(String id, Function<BlockBehaviour.Properties, T> blockFactory, Function<Item.Properties, S> blockItemFactory, BlockBehaviour.Properties properties, Item.Properties itemProperties) {
+        T block = registerBlock(id, blockFactory, properties);
+        registerBlockItem(id, blockItemFactory::apply, itemProperties);
+        return block;
+    }
+
+    private static <T extends Block, S extends BlockItem> T registerWithBlockItem(String id, Function<BlockBehaviour.Properties, T> blockFactory, Function<Item.Properties, S> blockItemFactory, BlockBehaviour.Properties properties) {
+        T block = registerBlock(id, blockFactory, properties);
+        registerBlockItem(id, blockItemFactory::apply, new Item.Properties());
+        return block;
+    }
 
     private static void registerBlockItem(String id, Function<Item.Properties, BlockItem> itemFactory, Item.Properties properties) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SkyLife.MODID, id));
@@ -116,11 +139,17 @@ public class BlockRegistry {
     }
 
     private static Block registerMeltingBlock(String id, Block blockType){
-        MeltingBlock block = registerBlock(id, properties ->  new MeltingBlock(blockType, properties), BlockBehaviour.Properties.ofFullCopy(blockType));
+        MeltingBlock block = registerBlock(id, properties ->  new MeltingBlock(blockType, properties), BlockBehaviour.Properties.ofFullCopy(blockType).noOcclusion().isViewBlocking(Blocks::never));
         MELTING_BLOCK_LIST.put(blockType, block);
         return block;
     }
 
+
+    private static <T extends Block, S extends BlockItem> T registerUpgradableMachine(String id, Function<BlockBehaviour.Properties, T> blockFactory, BlockBehaviour.Properties properties) {
+        T block = registerBlock(id, blockFactory, properties);
+        registerBlockItem(id, props -> new MachineBlockItem(block, props), new Item.Properties());
+        return block;
+    }
 
 
     public static void load(){

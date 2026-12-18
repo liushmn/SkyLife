@@ -3,6 +3,8 @@ package de.crafty.skylife.blockentities;
 import de.crafty.skylife.block.EndPortalFrameBlock;
 import de.crafty.skylife.registry.BlockEntityRegistry;
 import de.crafty.skylife.registry.BlockRegistry;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
@@ -35,25 +37,37 @@ public class EndPortalCoreBlockEntity extends BlockEntity {
 
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        super.loadAdditional(tag, registryLookup);
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
 
-        this.animationTick = tag.getInt("animationTick");
-    }
-
-    @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        super.saveAdditional(tag, registryLookup);
-
-        tag.putInt("animationTick", this.animationTick);
+        for(Vec3 frameLoc : this.getPortalFrameLocations(pos)){
+            BlockPos framePos = BlockPos.containing(frameLoc);
+            if(this.getLevel().getBlockState(framePos).getBlock() instanceof EndPortalFrameBlock)
+                this.getLevel().setBlockAndUpdate(framePos, this.getLevel().getBlockState(framePos).setValue(EndPortalFrameBlock. TRANSFORMING, false));
+        }
     }
 
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registryLookup) {
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, registryLookup);
-        return tag;
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+
+        output.putInt("animationTick", this.animationTick);
+
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+
+        this.animationTick = input.getIntOr("animationTick", -1);
+
+    }
+
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+        return this.saveCustomOnly(provider);
     }
 
     @Nullable

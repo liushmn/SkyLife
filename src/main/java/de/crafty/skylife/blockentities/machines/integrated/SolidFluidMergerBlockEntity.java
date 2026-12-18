@@ -6,27 +6,20 @@ import de.crafty.skylife.block.machines.integrated.SolidFluidMergerBlock;
 import de.crafty.skylife.config.FluidConversionConfig;
 import de.crafty.skylife.config.SkyLifeConfigs;
 import de.crafty.skylife.inventory.SolidFluidMergerMenu;
-import de.crafty.skylife.network.SkyLifeNetworkServer;
 import de.crafty.skylife.registry.BlockEntityRegistry;
 import de.crafty.skylife.registry.BlockRegistry;
-import de.crafty.skylife.util.SkyLifeContainerHelper;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -41,16 +34,17 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 public class SolidFluidMergerBlockEntity extends AbstractFluidEnergyConsumerBlockEntity implements Container, MenuProvider {
 
-    private final NonNullList<ItemStack> items = NonNullList.withSize(2, ItemStack.EMPTY);
+    private NonNullList<ItemStack> items = NonNullList.withSize(2, ItemStack.EMPTY);
 
     private int progress, totalMergingTime;
     private final List<ItemStack> recipeOutputs = new ArrayList<>();
@@ -251,53 +245,53 @@ public class SolidFluidMergerBlockEntity extends AbstractFluidEnergyConsumerBloc
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
-        tag.putInt("progress", this.progress);
-        tag.putInt("totalMergingTime", this.totalMergingTime);
-        tag.putBoolean("working", this.isWorking);
+        output.putInt("progress", this.progress);
+        output.putInt("totalMergingTime", this.totalMergingTime);
+        output.putBoolean("working", this.isWorking);
 
-        ListTag recipeOutputs = new ListTag();
-        this.recipeOutputs.forEach(recipeOutput -> {
-            recipeOutputs.add(recipeOutput.saveOptional(provider));
-        });
+        ValueOutput.TypedOutputList<ItemStack> recipeOutputs = output.list("recipeOutputs", ItemStack.CODEC);
+        this.recipeOutputs.forEach(recipeOutputs::add);
 
-        tag.put("recipeOutputs", recipeOutputs);
-
-        ContainerHelper.saveAllItems(tag, this.items, provider);
+        ContainerHelper.saveAllItems(output, this.items);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
 
-        this.progress = tag.getInt("progress");
-        this.totalMergingTime = tag.getInt("totalMergingTime");
-        this.isWorking = tag.getBoolean("working");
+        this.progress = input.getIntOr("progress", 0);
+        this.totalMergingTime = input.getIntOr("totalMergingTime", 0);
+        this.isWorking = input.getBooleanOr("working", false);
 
         this.recipeOutputs.clear();
-        ListTag recipeOutputsTag = tag.getList("recipeOutputs", ListTag.TAG_COMPOUND);
-        recipeOutputsTag.forEach(recipeOutput -> {
-            this.recipeOutputs.add(ItemStack.parseOptional(provider, (CompoundTag) recipeOutput));
-        });
+        ValueInput.TypedInputList<ItemStack> recipeOutputsTag = input.listOrEmpty("recipeOutputs", ItemStack.CODEC);
+        recipeOutputsTag.forEach(this.recipeOutputs::add);
 
-        SkyLifeContainerHelper.loadAllItems(tag, this.items, provider);
+        this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(input, this.items);
     }
+
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
         builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.items));
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput dataComponentInput) {
-        dataComponentInput.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
+
     }
 
+
     @Override
-    public void removeComponentsFromTag(CompoundTag compoundTag) {
-        compoundTag.remove("Items");
+    public void removeComponentsFromTag(ValueOutput output) {
+        output.discard("Items");
     }
 
     @Override
@@ -324,8 +318,12 @@ public class SolidFluidMergerBlockEntity extends AbstractFluidEnergyConsumerBloc
     public @NotNull ItemStack removeItem(int slot, int amount) {
         ItemStack removed = ContainerHelper.removeItem(this.items, slot, amount);
 
-        if (!removed.isEmpty())
+        if (!removed.isEmpty()){
             this.setChanged();
+
+            if(this.level != null && this.getItem(slot).isEmpty() && !this.level.isClientSide())
+                this.getLevel().sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
+        }
 
 
         return removed;
@@ -392,6 +390,9 @@ public class SolidFluidMergerBlockEntity extends AbstractFluidEnergyConsumerBloc
     @Override
     public void clearContent() {
         this.items.clear();
+
+        if(this.level != null && !this.level.isClientSide())
+            this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     @Override

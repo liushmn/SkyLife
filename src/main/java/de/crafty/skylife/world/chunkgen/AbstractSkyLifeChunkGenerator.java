@@ -98,7 +98,7 @@ public abstract class AbstractSkyLifeChunkGenerator extends NoiseBasedChunkGener
             long l = chunkRandom.setDecorationSeed(world.getSeed(), blockPos.getX(), blockPos.getZ());
             Set<Holder<Biome>> set = new ObjectArraySet<>();
             ChunkPos.rangeClosed(chunkSectionPos.chunk(), 1).forEach(pos -> {
-                ChunkAccess chunkx = world.getChunk(pos.x, pos.z);
+                ChunkAccess chunkx = world.getChunk(pos.x(), pos.z());
 
                 for (LevelChunkSection chunkSection : chunkx.getSections()) {
                     chunkSection.getBiomes().getAll(set::add);
@@ -171,7 +171,7 @@ public abstract class AbstractSkyLifeChunkGenerator extends NoiseBasedChunkGener
                 world.setCurrentlyGenerating(null);
             } catch (Exception var31) {
                 CrashReport crashReport3 = CrashReport.forThrowable(var31, "Biome decoration");
-                crashReport3.addCategory("Generation").setDetail("CenterX", chunkPos.x).setDetail("CenterZ", chunkPos.z).setDetail("Decoration Seed", l);
+                crashReport3.addCategory("Generation").setDetail("CenterX", chunkPos.x()).setDetail("CenterZ", chunkPos.z()).setDetail("Decoration Seed", l);
                 throw new ReportedException(crashReport3);
             }
         }

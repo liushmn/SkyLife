@@ -12,9 +12,12 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 public class MeltingBlockEntity extends BlockEntity {
@@ -31,24 +34,31 @@ public class MeltingBlockEntity extends BlockEntity {
     }
 
 
+    public Block getMeltingBlock(){
+        return ((MeltingBlock)this.getBlockState().getBlock()).getBlockType();
+    }
+
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        this.progression = tag.getFloat("progression");
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putFloat("progression", this.progression);
+
 
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        super.saveAdditional(tag, registryLookup);
-        tag.putFloat("progression", this.progression);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+
+        this.progression = input.getFloatOr("progression", 0.0F);
+
     }
+
 
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registryLookup) {
-        CompoundTag tag = new CompoundTag();
-        this.saveAdditional(tag, registryLookup);
-        return tag;
+        return this.saveCustomOnly(registryLookup);
     }
 
     @Nullable

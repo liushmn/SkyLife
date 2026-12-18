@@ -1,18 +1,14 @@
 package de.crafty.skylife.config;
 
 import com.google.gson.JsonObject;
-import de.crafty.lifecompat.util.EnergyUnitConverter;
 import de.crafty.lifecompat.util.FluidUnitConverter;
 import de.crafty.skylife.registry.ItemRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 
 public class OilProcessingConfig extends AbstractSkyLifeConfig {
 

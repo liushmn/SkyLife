@@ -100,7 +100,7 @@ public class SkyLifeEntityLootProvider extends EntityLootSubProvider {
                                                 String.format(
                                                         Locale.ROOT,
                                                         "Weird loottables '%s' for '%s', not a LivingEntity so should not have loot",
-                                                        mapx.keySet().stream().map(resourceKey -> resourceKey.location().toString()).collect(Collectors.joining(",")),
+                                                        mapx.keySet().stream().map(resourceKey -> resourceKey.identifier().toString()).collect(Collectors.joining(",")),
                                                         resourceLocation
                                                 )
                                         );

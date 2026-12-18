@@ -25,7 +25,7 @@ public class LootGemViewRecipe implements IEivViewRecipe {
 
         HashMap<LootGemItem.LootEntry, SlotContent> map = new LinkedHashMap<>();
         loot.lootEntries().forEach(lootEntry -> {
-            map.put(lootEntry, SlotContent.of(lootEntry.loot()));
+            map.put(lootEntry, SlotContent.of(lootEntry.loot().create()));
         });
 
         this.lootContent = loot;
@@ -51,7 +51,7 @@ public class LootGemViewRecipe implements IEivViewRecipe {
             list.add(Component.translatable("view.skylife.type.loot_gem.looting").withStyle(ChatFormatting.GRAY).append(" = +").append(Component.literal("10%").withStyle(ChatFormatting.GOLD)));
         });
 
-        int totalWeight = WeightedRandom.getTotalWeight(this.loot.keySet().stream().toList());
+        int totalWeight = WeightedRandom.getTotalWeight(this.loot.keySet().stream().toList(), LootGemItem.LootEntry::weight);
 
         for(int i = 0; i < this.loot.size(); i++){
             LootGemItem.LootEntry entry = this.loot.keySet().stream().toList().get(i);

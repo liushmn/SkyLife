@@ -1,18 +1,23 @@
 package de.crafty.skylife.item;
 
+import com.mojang.datafixers.util.Pair;
+import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.registry.DataComponentTypeRegistry;
 import de.crafty.skylife.registry.ItemRegistry;
 
-import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -24,12 +29,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
+//TODO check whether working
 public class MobOrbItem extends Item {
 
     public MobOrbItem(Item.Properties properties) {
@@ -99,13 +109,15 @@ public class MobOrbItem extends Item {
     }
 
     public static ItemStack saveEntity(Entity entity) {
-
-        CompoundTag entityTag = new CompoundTag();
-        entity.saveAsPassenger(entityTag);
-        entity.remove(Entity.RemovalReason.DISCARDED);
-
         ItemStack orbStack = new ItemStack(ItemRegistry.MOB_ORB);
-        orbStack.set(DataComponentTypeRegistry.SAVED_ENTITY, CustomData.of(entityTag));
+
+        try(ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(entity.problemPath(), SkyLife.LOGGER)){
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, entity.registryAccess());
+            entity.saveAsPassenger(output);
+            entity.remove(Entity.RemovalReason.DISCARDED);
+
+            orbStack.set(DataComponentTypeRegistry.SAVED_ENTITY, CustomData.of(output.buildResult()));
+        }
 
         return orbStack;
     }
@@ -127,39 +139,45 @@ public class MobOrbItem extends Item {
         }
 
         Entity entity = entityType.create(world, EntitySpawnReason.BUCKET);
-
         if (entity == null)
             return stack;
 
-        entity.load(itemTag);
-        entity.absMoveTo(pos.x(), pos.y(), pos.z());
-        world.addFreshEntity(entity);
+        try(ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(entity.problemPath(), SkyLife.LOGGER)){
+            ValueInput input = TagValueInput.create(reporter, entity.registryAccess(), itemTag);
+
+
+            entity.load(input);
+            entity.absSnapTo(pos.x(), pos.y(), pos.z());
+            world.addFreshEntity(entity);
+        }
 
         return orbStack;
     }
 
     public static EntityType<? extends Entity> readEntityType(CompoundTag tag) {
-        Optional<EntityType<?>> optional = EntityType.by(tag);
-        return optional.orElse(null);
+
+        Optional<EntityType<?>> type = EntityType.byString(tag.getStringOr("id", ""));
+        return type.orElse(null);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag type) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag tooltipFlag) {
         CompoundTag tag = stack.getOrDefault(DataComponentTypeRegistry.SAVED_ENTITY, CustomData.EMPTY).copyTag();
         EntityType<?> savedEntity = readEntityType(tag);
         if (savedEntity == null) {
-            tooltip.add(Component.translatable("item.skylife.mob_orb.empty").withStyle(ChatFormatting.GRAY));
+            builder.accept(Component.translatable("item.skylife.mob_orb.empty").withStyle(ChatFormatting.GRAY));
             return;
         }
 
-        tooltip.add(Component.translatable(savedEntity.getDescriptionId()).withStyle(ChatFormatting.DARK_PURPLE));
+        builder.accept(Component.translatable(savedEntity.getDescriptionId()).withStyle(ChatFormatting.DARK_PURPLE));
 
         if (tag.contains("Health")) {
-            float health = tag.getFloat("Health");
+            float health = tag.getFloatOr("Health", 0.0F);
             health = Math.round(health * 10) / 10.0F;
-            tooltip.add(Component.literal(health + " Health").withStyle(ChatFormatting.RED));
+            builder.accept(Component.literal(health + " Health").withStyle(ChatFormatting.RED));
         }
     }
+
 
 
 }

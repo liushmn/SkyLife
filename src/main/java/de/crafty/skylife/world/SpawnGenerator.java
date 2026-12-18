@@ -1,17 +1,17 @@
 package de.crafty.skylife.world;
 
 import de.crafty.skylife.SkyLife;
-import de.crafty.skylife.SkyLifeClient;
-import de.crafty.skylife.SkyLifeServer;
 import de.crafty.skylife.util.VectorUtils;
 import de.crafty.skylife.world.chunkgen.SkyLifeChunkGenOverworld;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.grower.TreeGrower;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.ServerLevelData;
 import org.joml.Vector3f;
 
@@ -81,19 +81,19 @@ public class SpawnGenerator {
     }
 
     private static void createSpawnLocations(ServerLevel world, List<BlockPos> positions) {
-        SkyLifeWorldDataLoader dataLoader = SkyLifeWorldDataLoader.getInstance(world.getServer());
-        dataLoader.createOriginalSpawns(positions);
+        SkyLifeSpawnData spawnData = world.getServer().getDataStorage().computeIfAbsent(SkyLifeSpawnData.TYPE);
+        spawnData.createOriginalSpawns(positions);
     }
 
     public static void assignNextSpawn(ServerLevel world, ServerPlayer player) {
-        if(player.getStats().getValue(Stats.CUSTOM, Stats.PLAY_TIME) > 0)
+        if (player.getStats().getValue(Stats.CUSTOM, Stats.PLAY_TIME) > 0)
             return;
 
-        SkyLifeWorldDataLoader dataLoader = SkyLifeWorldDataLoader.getInstance(world.getServer());
+        SkyLifeSpawnData spawnData = world.getServer().getDataStorage().computeIfAbsent(SkyLifeSpawnData.TYPE);
 
-        BlockPos spawnPos = dataLoader.assignNextSpawn(player.getUUID());
+        BlockPos spawnPos = spawnData.assignNextSpawn(player.getUUID());
 
-        player.setRespawnPosition(ServerLevel.OVERWORLD, spawnPos, 0.0F, true, false);
+        player.setRespawnPosition(new ServerPlayer.RespawnConfig(new LevelData.RespawnData(new GlobalPos(ServerLevel.OVERWORLD, spawnPos), 0.0F, 0.0F), true), true);
 
         Vector3f vec = new Vector3f();
         Vector3f playerVec = new Vector3f(spawnPos.getX(), 0, spawnPos.getZ());

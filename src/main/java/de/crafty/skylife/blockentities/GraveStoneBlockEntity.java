@@ -14,6 +14,8 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -61,39 +63,35 @@ public class GraveStoneBlockEntity extends BlockEntity {
         return this.items;
     }
 
-    @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        super.loadAdditional(tag, registryLookup);
-
-        this.items.clear();
-
-        ListTag listTag = tag.getList("items", ListTag.TAG_COMPOUND);
-        for(int i = 0; i < listTag.size(); i++){
-            CompoundTag compoundTag = listTag.getCompound(i);
-            this.items.add(ItemStack.parse(registryLookup, compoundTag).get());
-        }
-
-        if(tag.contains("owner"))
-            this.gameProfile = ExtraCodecs.GAME_PROFILE.decode(NbtOps.INSTANCE, tag.getCompound("owner")).getOrThrow().getFirst();
-
-        this.timestamp = tag.getLong("timestamp");
-    }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        super.saveAdditional(tag, registryLookup);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
-        ListTag listTag = new ListTag();
-        this.items.forEach(stack -> listTag.add(stack.save(registryLookup, new CompoundTag())));
-        tag.put("items", listTag);
+        ValueOutput.TypedOutputList<ItemStack> items = output.list("items", ItemStack.CODEC);
+        this.items.forEach(items::add);
 
         if(this.gameProfile == null)
             return;
 
-        CompoundTag encodedProfile = (CompoundTag) ExtraCodecs.GAME_PROFILE.encode(this.gameProfile, NbtOps.INSTANCE, new CompoundTag()).getOrThrow();
-        tag.put("owner", encodedProfile);
+        output.store("owner", ExtraCodecs.AUTHLIB_GAME_PROFILE, this.gameProfile);
 
-        tag.putLong("timestamp", this.timestamp);
+        output.putLong("timestamp", this.timestamp);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+
+        this.items.clear();
+
+        ValueInput.TypedInputList<ItemStack> items = input.listOrEmpty("items", ItemStack.CODEC);
+        items.forEach(this.items::add);
+
+        if(input.contains("owner"))
+            this.gameProfile = input.read("owner", ExtraCodecs.AUTHLIB_GAME_PROFILE).orElse(null);
+
+        this.timestamp = input.getLongOr("timestamp", 0);
     }
 
     @Nullable
@@ -104,8 +102,6 @@ public class GraveStoneBlockEntity extends BlockEntity {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registryLookup) {
-        CompoundTag tag = new CompoundTag();
-        this.saveAdditional(tag, registryLookup);
-        return tag;
+        return this.saveCustomOnly(registryLookup);
     }
 }

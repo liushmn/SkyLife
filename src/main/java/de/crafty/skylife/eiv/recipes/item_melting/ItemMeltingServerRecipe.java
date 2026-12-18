@@ -48,12 +48,12 @@ public class ItemMeltingServerRecipe implements IEivServerRecipe {
     @Override
     public void loadFromTag(CompoundTag compoundTag) {
 
-        this.meltable = EivTagUtil.itemFromString(compoundTag.getString("meltable"));
+        this.meltable = EivTagUtil.itemFromString(compoundTag.getStringOr("meltable", ""));
 
-        CompoundTag resultTag = compoundTag.getCompound("result");
-        Fluid fluid = EivTagUtil.fluidFromString(resultTag.getString("fluid"));
-        int amount = resultTag.getInt("amount");
-        int meltingTime = resultTag.getInt("meltingTime");
+        CompoundTag resultTag = compoundTag.getCompoundOrEmpty("result");
+        Fluid fluid = EivTagUtil.fluidFromString(resultTag.getStringOr("fluid", ""));
+        int amount = resultTag.getIntOr("amount", 0);
+        int meltingTime = resultTag.getIntOr("meltingTime", 0);
         this.meltingResult = new ItemMeltingConfig.MeltingResult(fluid, amount, meltingTime);
 
     }

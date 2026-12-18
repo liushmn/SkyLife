@@ -70,6 +70,7 @@ public class BlockMelterBlock extends AbstractUpgradableFluidMachine<BlockMelter
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(IO_BOTTOM, ENERGY, UPGRADED);
     }
 
@@ -152,7 +153,7 @@ public class BlockMelterBlock extends AbstractUpgradableFluidMachine<BlockMelter
     }
 
     @Override
-    protected Property<? extends Comparable<?>> getUpgradeProperty() {
+    public Property<? extends Comparable<?>> getUpgradeProperty() {
         return UPGRADED;
     }
 
@@ -176,24 +177,6 @@ public class BlockMelterBlock extends AbstractUpgradableFluidMachine<BlockMelter
         return fluid == Fluids.LAVA || fluid == FluidRegistry.MOLTEN_OBSIDIAN || fluid == FluidRegistry.OIL ? Optional.of(SoundEvents.BUCKET_EMPTY_LAVA) : Optional.of(SoundEvents.BUCKET_EMPTY);
     }
 
-
-    @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-
-        if (!blockState.is(blockState2.getBlock()) && level.getBlockEntity(blockPos) instanceof BlockMelterBlockEntity be && !be.getMeltingStack().isEmpty())
-            Block.popResource(level, blockPos, be.getMeltingStack().copy());
-
-        if (blockState2.is(this)) {
-            super.onRemove(blockState, level, blockPos, blockState2, bl);
-            return;
-        }
-
-        Item currentUpgrade = this.getCurrentUpgrade(blockState);
-        if (currentUpgrade != null)
-            Block.popResource(level, blockPos, new ItemStack(currentUpgrade));
-
-        super.onRemove(blockState, level, blockPos, blockState2, bl);
-    }
 
     @Override
     public List<Item> validUpgradeItems() {

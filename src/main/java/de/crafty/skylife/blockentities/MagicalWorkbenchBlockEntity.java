@@ -4,6 +4,8 @@ import de.crafty.skylife.block.MagicalWorkbenchBlock;
 import de.crafty.skylife.registry.BlockEntityRegistry;
 import de.crafty.skylife.registry.BlockRegistry;
 import de.crafty.skylife.registry.ItemRegistry;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -39,47 +41,45 @@ public class MagicalWorkbenchBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        super.loadAdditional(tag, registryLookup);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
+        output.putInt("tick", this.tick);
 
-        this.tick = tag.getInt("tick");
+        if (this.ritualBlocks == null)
+            return;
+
+        for (int i = 0; i < 8; i++) {
+            output.store("ritualBlock." + i, ItemStack.OPTIONAL_CODEC, this.ritualBlocks[i]);
+        }
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+
+        this.tick = input.getIntOr("tick", 0);
 
         ItemStack[] blocks = new ItemStack[8];
 
         for (int i = 0; i < 8; i++) {
 
-            if (!tag.contains("ritualBlock." + i)) {
+            if (!input.contains("ritualBlock." + i)) {
                 blocks = null;
                 break;
             }
 
-            blocks[i] = ItemStack.parseOptional(registryLookup, tag.getCompound("ritualBlock." + i));
+            blocks[i] = input.read("ritualBlock." + i, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
 
         }
 
         this.ritualBlocks = blocks;
     }
 
-    @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registryLookup) {
-        super.saveAdditional(tag, registryLookup);
-
-        tag.putInt("tick", this.tick);
-
-        if (this.ritualBlocks == null)
-            return;
-
-        for (int i = 0; i < 8; i++) {
-            tag.put("ritualBlock." + i, this.ritualBlocks[i].save(registryLookup, new CompoundTag()));
-        }
-    }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registryLookup) {
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, registryLookup);
-        return tag;
+        return this.saveCustomOnly(registryLookup);
     }
 
     @Nullable
@@ -88,7 +88,7 @@ public class MagicalWorkbenchBlockEntity extends BlockEntity {
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    public void setRitualBlocks(ItemStack[] blocks) {
+    public void setRitualItems(ItemStack[] blocks) {
         this.ritualBlocks = blocks;
         this.setChanged();
     }
@@ -172,7 +172,7 @@ public class MagicalWorkbenchBlockEntity extends BlockEntity {
                 return;
             }
 
-            blockEntity.setRitualBlocks(stacks);
+            blockEntity.setRitualItems(stacks);
             level.setBlock(pos, state.setValue(MagicalWorkbenchBlock.ACTIVITY_STATE, 2), 3);
 
             if (level.isClientSide()) {

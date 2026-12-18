@@ -1,23 +1,19 @@
 package de.crafty.skylife.mixin.world.entity.animal;
 
 
-import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.entity.ResourceSheepEntity;
 import de.crafty.skylife.item.ResourceWheatItem;
-import de.crafty.skylife.registry.TagRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import de.crafty.skylife.access.IMixinAnimalEntity;
-import net.minecraft.world.level.dimension.DimensionType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -34,8 +30,6 @@ public abstract class MixinAnimal extends AgeableMob implements IMixinAnimalEnti
 
     @Shadow
     public abstract boolean isInLove();
-
-    @Shadow protected abstract void usePlayerItem(Player player, InteractionHand interactionHand, ItemStack itemStack);
 
     protected MixinAnimal(EntityType<? extends AgeableMob> entityType, Level world) {
         super(entityType, world);

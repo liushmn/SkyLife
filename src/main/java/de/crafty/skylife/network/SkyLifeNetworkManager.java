@@ -13,7 +13,7 @@ public class SkyLifeNetworkManager {
     public static final Identifier CLIENT_EVENT_PACKET_ID = Identifier.fromNamespaceAndPath(SkyLife.MODID, "client_update");
 
     public static void registerPackets(){
-        PayloadTypeRegistry.playS2C().register(SkyLifeClientEventPayload.ID, SkyLifeClientEventPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(SkyLifeClientEventPayload.ID, SkyLifeClientEventPayload.CODEC);
     }
 
 }

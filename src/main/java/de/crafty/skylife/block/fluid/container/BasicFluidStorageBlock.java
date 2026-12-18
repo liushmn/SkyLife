@@ -1,7 +1,6 @@
 package de.crafty.skylife.block.fluid.container;
 
 import com.mojang.serialization.MapCodec;
-import de.crafty.lifecompat.api.fluid.logistic.container.IFluidContainer;
 import de.crafty.lifecompat.fluid.block.BaseFluidContainerBlock;
 import de.crafty.skylife.blockentities.fluid.BasicFluidStorageBlockEntity;
 import de.crafty.skylife.registry.FluidRegistry;
@@ -9,8 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;

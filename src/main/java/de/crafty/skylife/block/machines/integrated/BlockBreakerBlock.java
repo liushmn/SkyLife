@@ -106,13 +106,6 @@ public class BlockBreakerBlock extends BaseEnergyBlock {
 
 
     @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        Containers.dropContentsOnDestroy(blockState, blockState2, level, blockPos);
-        super.onRemove(blockState, level, blockPos, blockState2, bl);
-    }
-
-
-    @Override
     protected InteractionResult useItemOn(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         return itemStack.is(ItemRegistry.MACHINE_KEY) && this.tryChangeIO(level, blockPos, blockState, player, blockHitResult.getDirection()) ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
     }

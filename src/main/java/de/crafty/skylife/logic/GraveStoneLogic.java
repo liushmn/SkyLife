@@ -6,10 +6,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gamerules.GameRules;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,7 +21,7 @@ public class GraveStoneLogic {
         if(player.getInventory().isEmpty())
             return;
 
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         BlockPos pos = new BlockPos(player.getBlockX(), Math.max(player.getBlockY(), level.getMinY() + 1), player.getBlockZ());
 
         level.setBlock(pos, BlockRegistry.GRAVE_STONE.defaultBlockState(), 3);
@@ -31,18 +33,22 @@ public class GraveStoneLogic {
 
 
         List<ItemStack> items = new ArrayList<>();
-        player.getInventory().items.stream().filter(stack -> !stack.isEmpty()).forEach(items::add);
-        player.getInventory().armor.stream().filter(stack -> !stack.isEmpty()).forEach(items::add);
-        player.getInventory().offhand.stream().filter(stack -> !stack.isEmpty()).forEach(items::add);
+        player.getInventory().getNonEquipmentItems().stream().filter(stack -> !stack.isEmpty()).forEach(items::add);
+
+        Inventory.EQUIPMENT_SLOT_MAPPING.forEach((_, index) -> {
+            if(!player.getItemBySlot(index).isEmpty())
+                items.add(player.getItemBySlot(index));
+        });
+
 
         blockEntity.setContent(items);
         blockEntity.setPlayerProfile(player.getGameProfile());
         blockEntity.setTimestamp(level.getGameTime());
 
-        if(!level.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY).get())
+        if(!level.getGameRules().get(GameRules.KEEP_INVENTORY))
             player.getInventory().clearContent();
 
-        player.playNotifySound(SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        player.playSound(SoundEvents.SOUL_ESCAPE.value(), 1.0F, 1.0F);
     }
 
 }

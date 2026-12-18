@@ -9,7 +9,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
 import net.minecraft.client.gui.layouts.GridLayout;
-import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.SwitchGrid;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
@@ -23,7 +22,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.text.NumberFormat;
 import java.text.ParsePosition;
-import java.util.function.Consumer;
 
 @Mixin(CreateWorldScreen.WorldTab.class)
 public abstract class MixinCreateWorldScreen extends GridLayoutTab {
@@ -41,9 +39,9 @@ public abstract class MixinCreateWorldScreen extends GridLayoutTab {
         super(title);
     }
 
-    @Inject(method = "method_48676", at = @At("HEAD"))
-    private void manageWidgets(WorldCreationUiState creator, CallbackInfo ci){
-        if(creator.getWorldType().preset() != null && creator.getWorldType().preset().is(WorldPresetKeys.SKYLIFE)){
+    @Inject(method = "lambda$new$3", at = @At("HEAD"))
+    private void manageWidgets(WorldCreationUiState data, CallbackInfo ci){
+        if(data.getWorldType().preset() != null && data.getWorldType().preset().is(WorldPresetKeys.SKYLIFE)){
             this.islandCountText.visible = true;
             this.islandCountField.visible = true;
             return;

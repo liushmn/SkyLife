@@ -42,8 +42,8 @@ public class BlockTransformationLogic {
             level.setBlockAndUpdate(pos, transformation.result());
             level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), transformation.sound(), SoundSource.BLOCKS, 1.0F, 1.0F, false);
 
-            if (transformation.remainder() != ItemStack.EMPTY)
-                player.setItemInHand(hand, transformation.remainder().copy());
+            if (transformation.remainder().isPresent())
+                player.setItemInHand(hand, transformation.remainder().get().create());
             else if (!player.hasInfiniteMaterials())
                 stack.consume(1, player);
 

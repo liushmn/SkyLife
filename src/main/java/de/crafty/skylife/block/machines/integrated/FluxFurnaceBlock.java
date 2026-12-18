@@ -133,26 +133,10 @@ public class FluxFurnaceBlock extends AbstractUpgradableMachine<FluxFurnaceBlock
     }
 
     @Override
-    protected Property<? extends Comparable<?>> getUpgradeProperty() {
+    public Property<? extends Comparable<?>> getUpgradeProperty() {
         return UPGRADED;
     }
 
-
-    @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState2.is(this)) {
-            super.onRemove(blockState, level, blockPos, blockState2, bl);
-            return;
-        }
-
-        Containers.dropContentsOnDestroy(blockState, blockState2, level, blockPos);
-
-        Item currentUpgrade = this.getCurrentUpgrade(blockState);
-        if (currentUpgrade != null)
-            Block.popResource(level, blockPos, new ItemStack(currentUpgrade));
-
-        super.onRemove(blockState, level, blockPos, blockState2, bl);
-    }
 
     @Override
     protected @NotNull InteractionResult useItemOn(ItemStack stack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {

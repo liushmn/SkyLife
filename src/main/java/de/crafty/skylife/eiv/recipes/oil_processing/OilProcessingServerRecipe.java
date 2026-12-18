@@ -50,18 +50,18 @@ public class OilProcessingServerRecipe implements IEivServerRecipe {
         compoundTag.putInt("liquidAmount", this.liquidAmount);
         compoundTag.putInt("processingTime", this.processingTime);
 
-        compoundTag.put("processingItem", EivTagUtil.encodeItemStack(this.processingItem));
-        compoundTag.put("result", EivTagUtil.encodeItemStack(this.result));
+        compoundTag.put("processingItem", EivTagUtil.encodeItemStackOnServer(this.processingItem));
+        compoundTag.put("result", EivTagUtil.encodeItemStackOnServer(this.result));
     }
 
     @Override
     public void loadFromTag(CompoundTag compoundTag) {
 
-        this.liquidAmount = compoundTag.getInt("liquidAmount");
-        this.processingTime = compoundTag.getInt("processingTime");
+        this.liquidAmount = compoundTag.getIntOr("liquidAmount", 0);
+        this.processingTime = compoundTag.getIntOr("processingTime", 0);
 
-        this.processingItem = EivTagUtil.decodeItemStack(compoundTag.getCompound("processingItem"));
-        this.result = EivTagUtil.decodeItemStack(compoundTag.getCompound("result"));
+        this.processingItem = EivTagUtil.decodeItemStackOnClient(compoundTag.getCompoundOrEmpty("processingItem"));
+        this.result = EivTagUtil.decodeItemStackOnClient(compoundTag.getCompoundOrEmpty("result"));
 
     }
 

@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "de.crafty.skylife.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
     "core.dispenser.MixinShearsDispenseItemBehavior",
     "fluid.MixinFlowingFluid",
@@ -18,7 +18,10 @@
     "defaultRequire": 1
   },
   "client": [
+    "client.gui.screens.MixinGui",
     "client.gui.screens.MixinTitleScreen",
-    "client.gui.screens.worldselection.MixinCreateWorldScreen"
+    "client.gui.screens.worldselection.MixinCreateWorldScreen",
+    "client.renderer.block.MixinModelBlockRenderer",
+    "client.renderer.feature.MixinBlockFeatureRenderer"
   ]
 }

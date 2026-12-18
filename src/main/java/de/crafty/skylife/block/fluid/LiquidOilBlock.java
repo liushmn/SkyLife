@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerEntity;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -22,13 +23,13 @@ public class LiquidOilBlock extends LiquidBlock {
 
 
     @Override
-    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         if(entity instanceof ResourceSheepEntity sheep && sheep.getResourceType() == ResourceSheepEntity.Type.OIL)
             return;
 
-        entity.makeStuckInBlock(blockState, new Vec3(0.75F, 0.75F, 0.75F));
+        entity.makeStuckInBlock(state, new Vec3(0.75F, 0.75F, 0.75F));
 
         if(entity instanceof LivingEntity livingEntity)
-            livingEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 18, 1));
-    }
+            livingEntity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20 * 18, 1));    }
+
 }

@@ -1,30 +1,18 @@
 package de.crafty.skylife.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import de.crafty.skylife.client.model.entity.ResourceSheepEntityFurModel;
 import de.crafty.skylife.client.model.entity.ResourceSheepEntityModel;
 import de.crafty.skylife.client.renderer.entity.state.ResourceSheepRenderState;
-import de.crafty.skylife.entity.ResourceSheepEntity;
 import de.crafty.skylife.registry.EntityRegistry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.SheepFurModel;
-import net.minecraft.client.model.SheepModel;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.SheepRenderState;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.animal.Sheep;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 @Environment(EnvType.CLIENT)
 public class ResourceSheepFurLayer extends RenderLayer<ResourceSheepRenderState, ResourceSheepEntityModel> {
@@ -38,20 +26,30 @@ public class ResourceSheepFurLayer extends RenderLayer<ResourceSheepRenderState,
     }
 
 
-    @Override
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ResourceSheepRenderState entityRenderState, float f, float g) {
-        if (!entityRenderState.isSheared) {
-            EntityModel<ResourceSheepRenderState> entityModel = entityRenderState.isBaby ? this.babyModel : this.adultModel;
 
-            if (entityRenderState.isInvisible) {
-                boolean bl = entityRenderState.appearsGlowing;
-                if (bl) {
-                    entityModel.setupAnim(entityRenderState);
-                    VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.outline(entityRenderState.resourceType.getFurTexture()));
-                    entityModel.renderToBuffer(poseStack, vertexConsumer, i, LivingEntityRenderer.getOverlayCoords(entityRenderState, 0.0F), -16777216);
+    @Override
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, ResourceSheepRenderState state, float yRot, float xRot) {
+        if (!state.isSheared) {
+            EntityModel<ResourceSheepRenderState> entityModel = state.isBaby ? this.babyModel : this.adultModel;
+
+            if (state.isInvisible) {
+                if (state.appearsGlowing()) {
+                    submitNodeCollector.submitModel(
+                            entityModel,
+                            state,
+                            poseStack,
+                            RenderTypes.outline(state.resourceType.getFurTexture()),
+                            lightCoords,
+                            LivingEntityRenderer.getOverlayCoords(state, 0.0F),
+                            -16777216,
+                            null,
+                            state.outlineColor,
+                            null
+                    );
+                    //entityModel.setupAnim(state);
                 }
             } else {
-                coloredCutoutModelCopyLayerRender(entityModel, entityRenderState.resourceType.getFurTexture(), poseStack, multiBufferSource, i, entityRenderState, -1);
+                coloredCutoutModelCopyLayerRender(entityModel, state.resourceType.getFurTexture(), poseStack, submitNodeCollector, lightCoords, state, -1, state.isBaby ? 1 : 0);
             }
 
         }

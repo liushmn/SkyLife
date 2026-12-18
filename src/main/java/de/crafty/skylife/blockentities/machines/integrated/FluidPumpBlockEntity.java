@@ -3,6 +3,7 @@ package de.crafty.skylife.blockentities.machines.integrated;
 import de.crafty.lifecompat.energy.block.BaseEnergyBlock;
 import de.crafty.lifecompat.fluid.blockentity.AbstractFluidEnergyConsumerBlockEntity;
 import de.crafty.lifecompat.util.FluidUnitConverter;
+import de.crafty.skylife.block.machines.IUpgradableMachine;
 import de.crafty.skylife.block.machines.integrated.BlockMelterBlock;
 import de.crafty.skylife.block.machines.integrated.FluidPumpBlock;
 import de.crafty.skylife.registry.BlockEntityRegistry;
@@ -12,6 +13,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -19,6 +22,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -153,20 +158,31 @@ public class FluidPumpBlockEntity extends AbstractFluidEnergyConsumerBlockEntity
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
 
-        tag.putInt("suckingProgress", this.suckingProgress);
-        tag.putInt("totalSuckingTime", this.totalSuckingTime);
-        tag.putBoolean("upgraded", this.upgraded);
+        IUpgradableMachine<AbstractFluidEnergyConsumerBlockEntity> machine = (IUpgradableMachine<AbstractFluidEnergyConsumerBlockEntity>) state.getBlock();
+        Item currentUpgrade = machine.getCurrentUpgrade(state);
+        if (currentUpgrade != null)
+            Block.popResource(this.getLevel(), pos, new ItemStack(currentUpgrade));
+
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
-        this.suckingProgress = tag.getInt("suckingProgress");
-        this.totalSuckingTime = tag.getInt("totalSuckingTime");
-        this.upgraded = tag.getBoolean("upgraded");
+        output.putInt("suckingProgress", this.suckingProgress);
+        output.putInt("totalSuckingTime", this.totalSuckingTime);
+        output.putBoolean("upgraded", this.upgraded);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+
+        this.suckingProgress = input.getIntOr("suckingProgress", 0);
+        this.totalSuckingTime = input.getIntOr("totalSuckingTime", 0);
+        this.upgraded = input.getBooleanOr("upgraded", false);
     }
 }

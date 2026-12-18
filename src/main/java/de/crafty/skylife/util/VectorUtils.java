@@ -2,7 +2,7 @@ package de.crafty.skylife.util;
 
 import org.joml.Vector3f;
 
-public class VectorUtils {
+public class  VectorUtils {
 
 
     public static Vector3f rotateAroundY(Vector3f vec, double angle) {

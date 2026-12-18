@@ -1,26 +1,21 @@
 package de.crafty.skylife.item;
 
-import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.config.SkyLifeConfigs;
 import de.crafty.skylife.network.SkyLifeNetworkServer;
 import de.crafty.skylife.network.payload.SkyLifeClientEventPayload;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.random.Weight;
-import net.minecraft.util.random.WeightedEntry;
-import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -44,15 +39,17 @@ public class LootGemItem extends Item {
         if (lootContent == null)
             return InteractionResult.PASS;
 
+        WeightedList.Builder<LootEntry> builder = WeightedList.builder();
+        lootContent.lootEntries().forEach(lootEntry -> builder.add(lootEntry, lootEntry.weight()));
 
-        WeightedRandomList<LootEntry> weightedRandomList = WeightedRandomList.create(lootContent.lootEntries());
+        WeightedList<LootEntry> weightedRandomList = builder.build();
 
         Optional<LootEntry> optional = weightedRandomList.getRandom(level.getRandom());
         if (optional.isEmpty())
             return InteractionResult.PASS;
 
         LootEntry entry = optional.get();
-        ItemStack lootStack = entry.loot().copy();
+        ItemStack lootStack = entry.loot().create();
 
         player.awardStat(Stats.ITEM_USED.get(this));
 
@@ -66,7 +63,7 @@ public class LootGemItem extends Item {
             }
             player.getInventory().placeItemBackInInventory(lootStack);
 
-            if (entry.loot().getRarity() != Rarity.COMMON)
+            if (lootStack.getRarity() != Rarity.COMMON)
                 SkyLifeNetworkServer.sendUpdate(SkyLifeClientEventPayload.ClientEventType.LOOT_GEM_RARE, player.blockPosition(), level);
             else
                 SkyLifeNetworkServer.sendUpdate(SkyLifeClientEventPayload.ClientEventType.LOOT_GEM_NORMAL, player.blockPosition(), level);
@@ -107,23 +104,23 @@ public class LootGemItem extends Item {
                 this.entityChances = new HashMap<>();
             }
 
-            public Builder addEntry(ItemStack stack, int weight) {
-                this.lootEntries.add(new LootEntry(stack, weight, stack.getCount(), stack.getCount()));
+            public Builder addEntry(ItemStackTemplate stack, int weight) {
+                this.lootEntries.add(new LootEntry(stack, weight, stack.count(), stack.count()));
                 return this;
             }
 
-            public Builder addEntry(ItemStack stack, int weight, int min, int max) {
+            public Builder addEntry(ItemStackTemplate stack, int weight, int min, int max) {
                 this.lootEntries.add(new LootEntry(stack, weight, min, max));
                 return this;
             }
 
             public Builder addEntry(Item item, int weight) {
-                this.lootEntries.add(new LootEntry(new ItemStack(item), weight, 1, 1));
+                this.lootEntries.add(new LootEntry(new ItemStackTemplate(item), weight, 1, 1));
                 return this;
             }
 
             public Builder addEntry(Item item, int weight, int min, int max) {
-                this.lootEntries.add(new LootEntry(new ItemStack(item), weight, min, max));
+                this.lootEntries.add(new LootEntry(new ItemStackTemplate(item), weight, min, max));
                 return this;
             }
 
@@ -140,11 +137,9 @@ public class LootGemItem extends Item {
 
     }
 
-    public record LootEntry(ItemStack loot, int weight, int min, int max) implements WeightedEntry {
 
-        @Override
-        public @NotNull Weight getWeight() {
-            return Weight.of(this.weight);
-        }
+
+    public record LootEntry(ItemStackTemplate loot, int weight, int min, int max) {
+
     }
 }

@@ -7,16 +7,9 @@ import de.crafty.skylife.entity.ResourceSheepEntity;
 import de.crafty.skylife.registry.EntityRegistry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.SheepModel;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.AgeableMobRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.layers.SheepWoolLayer;
-import net.minecraft.client.renderer.entity.state.SheepRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.animal.Sheep;
-import org.jetbrains.annotations.NotNull;
 
 @Environment(EnvType.CLIENT)
 public class ResourceSheepRenderer extends AgeableMobRenderer<ResourceSheepEntity, ResourceSheepRenderState, ResourceSheepEntityModel> {

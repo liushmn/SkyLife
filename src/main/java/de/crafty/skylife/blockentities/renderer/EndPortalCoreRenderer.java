@@ -1,69 +1,92 @@
 package de.crafty.skylife.blockentities.renderer;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.crafty.skylife.blockentities.EndPortalCoreBlockEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import de.crafty.skylife.blockentities.renderer.state.EndPortalCoreRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
+import org.jspecify.annotations.Nullable;
 
-public class EndPortalCoreRenderer implements BlockEntityRenderer<EndPortalCoreBlockEntity> {
+public class EndPortalCoreRenderer implements BlockEntityRenderer<EndPortalCoreBlockEntity, EndPortalCoreRenderState> {
 
 
-    private final ItemRenderer itemRenderer;
-    private final BlockEntityRenderDispatcher blockRenderer;
+    private final ItemModelResolver itemModelResolver;
 
     public EndPortalCoreRenderer(BlockEntityRendererProvider.Context ctx) {
-        this.itemRenderer = ctx.getItemRenderer();
-        this.blockRenderer = ctx.getBlockEntityRenderDispatcher();
+        this.itemModelResolver = ctx.itemModelResolver();
     }
 
+    @Override
+    public EndPortalCoreRenderState createRenderState() {
+        return new EndPortalCoreRenderState();
+    }
 
     @Override
-    public void render(EndPortalCoreBlockEntity blockEntity, float partialTicks, PoseStack matrices, MultiBufferSource vertexConsumers, int light, int overlay) {
-        if (!blockEntity.hasAnimationStarted() || blockEntity.hasAnimationFinished())
+    public void extractRenderState(EndPortalCoreBlockEntity blockEntity, EndPortalCoreRenderState state, float partialTicks, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+
+        state.partialTicks = partialTicks;
+
+        state.animationStarted = blockEntity.hasAnimationStarted();
+        state.animationFinished = blockEntity.hasAnimationFinished();
+        state.animationTick = blockEntity.getAnimationTick();
+        state.positioningAnimationTime = blockEntity.getPositioningAnimationTime();
+        state.positioningAnimationSpeed = blockEntity.getPositioningAnimationSpeed();
+        state.circleAnimationTime = blockEntity.getCircleAnimationTime();
+        state.circleAnimationSpeed = blockEntity.getCircleAnimationSpeed();
+        state.transformationAnimationTime = blockEntity.getTransformationAnimationTime();
+        state.transformationAnimationSpeed = blockEntity.getTransformationAnimationSpeed();
+
+        for (int i = 0; i < state.eyeStackStates.length; i++) {
+            this.itemModelResolver.updateForTopItem(state.eyeStackStates[i], new ItemStack(Items.ENDER_EYE), ItemDisplayContext.FIXED, blockEntity.getLevel(), null, (int) blockEntity.getBlockPos().asLong() + i);
+        }
+
+        state.portalFrameLocations = blockEntity.getPortalFrameLocations(blockEntity.getBlockPos());
+    }
+
+    @Override
+    public void submit(EndPortalCoreRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera) {
+        if (!state.animationStarted || state.animationFinished)
             return;
 
-        BlockPos pos = blockEntity.getBlockPos();
+        float currentTick = state.animationTick + state.partialTicks;
 
-        float currentTick = blockEntity.getAnimationTick() + partialTicks;
+        poseStack.pushPose();
+        poseStack.translate(0.5D, 0.5D, 0.5D);
 
-        matrices.pushPose();
-        matrices.translate(0.5D, 0.5D, 0.5D);
+        Vec3[] sourceLocations = this.getEyeSourceLocations(state.blockPos);
 
-        Vec3[] sourceLocations = this.getEyeSourceLocations(pos);
-
-        if (currentTick <= blockEntity.getPositioningAnimationTime()) {
-            this.renderPositioningAnimation(blockEntity.getLevel(), sourceLocations, blockEntity.getBlockPos(), blockEntity.getPositioningAnimationSpeed(), currentTick, matrices, vertexConsumers, light, overlay, currentTick);
-            matrices.popPose();
+        if (currentTick <= state.positioningAnimationTime) {
+            this.renderPositioningAnimation(state.eyeStackStates, sourceLocations, state.blockPos, state.positioningAnimationSpeed, currentTick, poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, currentTick);
+            poseStack.popPose();
             return;
         }
 
-        if (currentTick <= blockEntity.getPositioningAnimationTime() + blockEntity.getCircleAnimationTime()) {
-            this.renderCircleAnimation(blockEntity.getLevel(), sourceLocations, pos, blockEntity.getCircleAnimationSpeed(), (float) (currentTick - blockEntity.getPositioningAnimationTime()), matrices, vertexConsumers, light, overlay, currentTick);
-            matrices.popPose();
+        if (currentTick <= state.positioningAnimationTime + state.circleAnimationTime) {
+            this.renderCircleAnimation(state.eyeStackStates, sourceLocations, state.blockPos, state.circleAnimationSpeed, (float) (currentTick - state.positioningAnimationTime), poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, currentTick);
+            poseStack.popPose();
             return;
         }
 
 
-        if (currentTick <= blockEntity.getPositioningAnimationTime() + blockEntity.getCircleAnimationTime() + blockEntity.getTransformationAnimationTime()) {
-            this.renderTransformationAnimation(blockEntity.getLevel(), sourceLocations, blockEntity.getPortalFrameLocations(pos), pos, blockEntity.getTransformationAnimationSpeed(), (float) (currentTick - (blockEntity.getPositioningAnimationTime() + blockEntity.getCircleAnimationTime())), matrices, vertexConsumers, light, overlay, currentTick);
-            matrices.popPose();
+        if (currentTick <= state.positioningAnimationTime + state.circleAnimationTime + state.transformationAnimationTime) {
+            this.renderTransformationAnimation(state.eyeStackStates, sourceLocations, state.portalFrameLocations, state.blockPos, state.transformationAnimationSpeed, (float) (currentTick - (state.positioningAnimationTime + state.circleAnimationTime)), poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, currentTick);
+            poseStack.popPose();
             return;
         }
 
-        matrices.popPose();
-
+        poseStack.popPose();
     }
 
     private Vec3[] getEyeSourceLocations(BlockPos pos) {
@@ -87,44 +110,44 @@ public class EndPortalCoreRenderer implements BlockEntityRenderer<EndPortalCoreB
         return positions;
     }
 
-    private void renderPositioningAnimation(Level world, Vec3[] eyeSourceLocations, BlockPos pos, double speed, float animationTick, PoseStack matrixStack, MultiBufferSource vertexConsumers, int packedLight, int packedOverlay, float currentTick) {
+    //TODO check working
+    private void renderPositioningAnimation(ItemStackRenderState[] eyeStackStates, Vec3[] eyeSourceLocations, BlockPos pos, double speed, float animationTick, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay, float currentTick) {
         Vec3 posVec = new Vec3(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D);
 
-        for (Vec3 vec : eyeSourceLocations) {
-
+        for (int i = 0; i < eyeSourceLocations.length; i++) {
+            Vec3 vec = eyeSourceLocations[i];
             Vec3 pointingVec = vec.subtract(posVec);
             Vec3 positionVec = pointingVec.multiply(animationTick * speed, animationTick * speed, animationTick * speed);
 
-            matrixStack.pushPose();
-            matrixStack.translate(positionVec.x(), positionVec.y(), positionVec.z());
-            matrixStack.pushPose();
-            matrixStack.scale(0.5F, 0.5F, 0.75F);
-            this.itemRenderer.renderStatic(new ItemStack(Items.ENDER_EYE), ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY, matrixStack, vertexConsumers, world, (int) pos.asLong());
-            matrixStack.popPose();
-            matrixStack.popPose();
+            poseStack.pushPose();
+            poseStack.translate(positionVec.x(), positionVec.y(), positionVec.z());
+            poseStack.pushPose();
+            poseStack.scale(0.5F, 0.5F, 0.75F);
+            eyeStackStates[i].submit(poseStack, submitNodeCollector, light, overlay, 0);
+            poseStack.popPose();
+            poseStack.popPose();
 
         }
     }
 
-    private void renderCircleAnimation(Level world, Vec3[] eyeSourceLocations, BlockPos pos, double rotationSpeed, float animationTick, PoseStack matrixStack, MultiBufferSource vertexConsumers, int packedLight, int packedOverlay, float currentTick) {
+    private void renderCircleAnimation(ItemStackRenderState[] eyeStackStates, Vec3[] eyeSourceLocations, BlockPos pos, double rotationSpeed, float animationTick, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay, float currentTick) {
         Vec3 posVec = new Vec3(pos.getX() + 0.5D, pos.getY() + 0.75D, pos.getZ() + 0.5D);
 
-        for (Vec3 eyePosVec : eyeSourceLocations) {
-
+        for (int i = 0; i < eyeSourceLocations.length; i++) {
+            Vec3 eyePosVec = eyeSourceLocations[i];
             Vec3 vec = eyePosVec.subtract(posVec);
             vec = vec.yRot((float) Math.toRadians(animationTick * rotationSpeed));
-
-            matrixStack.pushPose();
-            matrixStack.translate(vec.x, 0.75D, vec.z);
-            matrixStack.pushPose();
-            matrixStack.scale(0.5F, 0.5F, 0.75F);
-            this.itemRenderer.renderStatic(new ItemStack(Items.ENDER_EYE), ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY, matrixStack, vertexConsumers, world, (int) pos.asLong());
-            matrixStack.popPose();
-            matrixStack.popPose();
+            poseStack.pushPose();
+            poseStack.translate(vec.x, 0.75D, vec.z);
+            poseStack.pushPose();
+            poseStack.scale(0.5F, 0.5F, 0.75F);
+            eyeStackStates[i].submit(poseStack, submitNodeCollector, light, overlay, 0);
+            poseStack.popPose();
+            poseStack.popPose();
         }
     }
 
-    private void renderTransformationAnimation(Level world, Vec3[] eyeSourceLocations, Vec3[] portalFrames, BlockPos pos, double speed, float animationTick, PoseStack matrixStack, MultiBufferSource vertexConsumers, int packedLight, int packedOverlay,  float currentTick) {
+    private void renderTransformationAnimation(ItemStackRenderState[] eyeStackStates, Vec3[] eyeSourceLocations, Vec3[] portalFrames, BlockPos pos, double speed, float animationTick, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, int overlay,  float currentTick) {
 
         for (int i = 0; i < 12; i++) {
 
@@ -138,13 +161,13 @@ public class EndPortalCoreRenderer implements BlockEntityRenderer<EndPortalCoreB
             Vec3 posVec = sourcePointingVec.add(pointingVec.multiply(animationTick * speed, 0.0D, animationTick * speed));
 
 
-            matrixStack.pushPose();
-            matrixStack.translate(posVec.x, 0.75D + y, posVec.z);
-            matrixStack.pushPose();
-            matrixStack.scale(0.5F, 0.5F, 0.75F);
-            this.itemRenderer.renderStatic(new ItemStack(Items.ENDER_EYE), ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY, matrixStack, vertexConsumers, world, (int) pos.asLong());
-            matrixStack.popPose();
-            matrixStack.popPose();
+            poseStack.pushPose();
+            poseStack.translate(posVec.x, 0.75D + y, posVec.z);
+            poseStack.pushPose();
+            poseStack.scale(0.5F, 0.5F, 0.75F);
+            eyeStackStates[i].submit(poseStack, submitNodeCollector, light, overlay, 0);
+            poseStack.popPose();
+            poseStack.popPose();
         }
     }
 

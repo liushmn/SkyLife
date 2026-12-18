@@ -2,6 +2,8 @@ package de.crafty.skylife.inventory;
 
 import de.crafty.lifecompat.energy.menu.AbstractEnergyContainerMenu;
 import de.crafty.skylife.registry.InventoryRegistry;
+import de.crafty.skylife.registry.TagRegistry;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -9,9 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
 import org.jetbrains.annotations.NotNull;
 
 public class BlockBreakerMenu extends AbstractEnergyContainerMenu {
@@ -119,7 +119,15 @@ public class BlockBreakerMenu extends AbstractEnergyContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack itemStack) {
-            return !itemStack.isEmpty() && (itemStack.getItem() instanceof DiggerItem || itemStack.getItem() instanceof SwordItem);
+            //TODO check how not tiered materials work
+            return !itemStack.isEmpty() &&
+                    (itemStack.is(ItemTags.SWORDS)
+                            || itemStack.is(ItemTags.SHOVELS)
+                            || itemStack.is(ItemTags.AXES)
+                            || itemStack.is(ItemTags.PICKAXES)
+                            || itemStack.is(ItemTags.HOES)
+                            || itemStack.is(TagRegistry.HAMMERS)
+                    );
         }
     }
 }

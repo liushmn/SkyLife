@@ -88,19 +88,6 @@ public class EndPortalCoreBlock extends BaseEntityBlock {
         return InteractionResult.PASS;
     }
 
-    @Override
-    protected void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean moved) {
-        if(!state.is(newState.getBlock()) && world.getBlockEntity(pos) instanceof EndPortalCoreBlockEntity blockEntity){
-            for(Vec3 frameLoc : blockEntity.getPortalFrameLocations(pos)){
-                BlockPos framePos = BlockPos.containing(frameLoc);
-                if(world.getBlockState(framePos).getBlock() instanceof EndPortalFrameBlock)
-                    world.setBlockAndUpdate(framePos, world.getBlockState(framePos).setValue(EndPortalFrameBlock. TRANSFORMING, false));
-            }
-        }
-
-
-        super.onRemove(state, world, pos, newState, moved);
-    }
 
     private boolean checkValidMultiblock(Level level, BlockPos centerPos, Vec3[] portalFrames) {
 

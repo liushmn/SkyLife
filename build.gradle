@@ -63,8 +63,9 @@ dependencies {
 	//LifeCompat
 	//modImplementation "maven.modrinth:lifecompat:1.0.0"
 	//implementation "maven.modrinth:lifecompat:${project.lifecompat_version}+1.21.4"
-	implementation "maven.modrinth:eiv:${project.eiv_version}+${project.minecraft_version}"
-	//modImplementation(files("libs/snowychristmas-1.0.0.jar"))
+	implementation "maven.modrinth:zAvmADy9:q8cudQ66"
+	implementation(files("libs/lifecompat-3.0.0+26.1.2.jar"))
+	implementation(files("libs/snowychristmas-1.0.0.jar"))
 
 }
 

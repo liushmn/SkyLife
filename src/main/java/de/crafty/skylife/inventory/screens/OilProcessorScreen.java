@@ -5,17 +5,18 @@ import de.crafty.skylife.SkyLife;
 import de.crafty.skylife.blockentities.machines.integrated.OilProcessorBlockEntity;
 import de.crafty.skylife.inventory.OilProcessorMenu;
 import de.crafty.skylife.util.RenderUtils;
+import de.crafty.skylife.util.SkyLifeRenderUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.impl.client.rendering.fluid.FluidRenderHandlerRegistryImpl;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import org.jspecify.annotations.NonNull;
 
 @Environment(EnvType.CLIENT)
 public class OilProcessorScreen extends AbstractEnergyContainerScreen<OilProcessorMenu> {
@@ -52,34 +53,36 @@ public class OilProcessorScreen extends AbstractEnergyContainerScreen<OilProcess
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(guiGraphics, mouseX, mouseY, partialTicks);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        this.extractTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY) {
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractBackground(graphics, mouseX, mouseY, a);
+
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
 
         if (this.getMenu().getMode() == OilProcessorBlockEntity.Mode.BURNING)
-            guiGraphics.blit(RenderType::guiTextured, BURNING_LOCATION, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, BURNING_LOCATION, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         else
-            guiGraphics.blit(RenderType::guiTextured, PROCESSING_LOCATION, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, PROCESSING_LOCATION, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
-        this.renderHorizontalEnergyBar(guiGraphics, x, y, partialTicks);
+        this.renderHorizontalEnergyBar(graphics, x, y, a);
 
         //Processing
         if (this.getMenu().getMode() == OilProcessorBlockEntity.Mode.PROCESSING) {
             float progress = (float) this.getMenu().getProgress() / (float) this.getMenu().getTotalProcessingTime();
-            guiGraphics.blit(RenderType::guiTextured, PROCESSING_LOCATION, x + 65, y + 33, 176, 0, Math.round(34 * progress), 22, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, PROCESSING_LOCATION, x + 65, y + 33, 176, 0, Math.round(34 * progress), 22, 256, 256);
         }
 
         //Burning
         if(this.getMenu().getMode() == OilProcessorBlockEntity.Mode.BURNING && this.getMenu().getVolume() > 0 && this.getMenu().getStoredEnergy() < this.getMenu().getCapacity()){
-            guiGraphics.blitSprite(RenderType::guiTextured, LIT_PROGRESS_SPRITE, 14, 14, 0, 14 - Math.round(14 * (this.animTick / 80.0F)), x + 58, y +  43 + 14 - Math.round(14 * (this.animTick / 80.0F)), 14, Math.round(14 * (this.animTick / 80.0F)));
-            guiGraphics.blitSprite(RenderType::guiTextured, LIT_PROGRESS_SPRITE, 14, 14, 0, 14 - Math.round(14 * (this.animTick / 80.0F)), x + 80, y +  43 + 14 - Math.round(14 * (this.animTick / 80.0F)), 14, Math.round(14 * (this.animTick / 80.0F)));
-            guiGraphics.blitSprite(RenderType::guiTextured, LIT_PROGRESS_SPRITE, 14, 14, 0, 14 - Math.round(14 * (this.animTick / 80.0F)), x + 102, y +  43 + 14 - Math.round(14 * (this.animTick / 80.0F)), 14, Math.round(14 * (this.animTick / 80.0F)));
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LIT_PROGRESS_SPRITE, 14, 14, 0, 14 - Math.round(14 * (this.animTick / 80.0F)), x + 58, y +  43 + 14 - Math.round(14 * (this.animTick / 80.0F)), 14, Math.round(14 * (this.animTick / 80.0F)));
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LIT_PROGRESS_SPRITE, 14, 14, 0, 14 - Math.round(14 * (this.animTick / 80.0F)), x + 80, y +  43 + 14 - Math.round(14 * (this.animTick / 80.0F)), 14, Math.round(14 * (this.animTick / 80.0F)));
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LIT_PROGRESS_SPRITE, 14, 14, 0, 14 - Math.round(14 * (this.animTick / 80.0F)), x + 102, y +  43 + 14 - Math.round(14 * (this.animTick / 80.0F)), 14, Math.round(14 * (this.animTick / 80.0F)));
 
         }
 
@@ -91,7 +94,7 @@ public class OilProcessorScreen extends AbstractEnergyContainerScreen<OilProcess
             return;
 
         float fluidStatus = (float) this.getMenu().getVolume() / (float) this.getMenu().getFluidCapacity();
-        TextureAtlasSprite spriteStill = FluidRenderHandlerRegistryImpl.INSTANCE.get(fluid).getFluidSprites(null, null, fluid.defaultFluidState())[0];
+        TextureAtlasSprite spriteStill = SkyLifeRenderUtils.getStillFluidTexture(fluid);
 
         float fluidHeight = fluidStatus * 12;
 
@@ -104,8 +107,8 @@ public class OilProcessorScreen extends AbstractEnergyContainerScreen<OilProcess
             if (width == 0)
                 break;
 
-            RenderUtils.renderGuiSprite(guiGraphics, spriteStill, x + 58 + i * width, Math.round(y + (this.getMenu().getMode() == OilProcessorBlockEntity.Mode.BURNING ? 28 : 18) + 12 - fluidHeight), width, Math.round(fluidHeight), 0, 0, 16, fluidHeight * 16.0F / 12.0F);
+            SkyLifeRenderUtils.renderGuiSprite(graphics, spriteStill, x + 58 + i * width, Math.round(y + (this.getMenu().getMode() == OilProcessorBlockEntity.Mode.BURNING ? 28 : 18) + 12 - fluidHeight), width, Math.round(fluidHeight), 0, 0, 16, fluidHeight * 16.0F / 12.0F);
         }
-
     }
+
 }

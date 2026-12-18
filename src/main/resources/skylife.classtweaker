@@ -1,16 +1,25 @@
 classTweaker v1 official
 
+#Server properties
+accessible method net/minecraft/server/dedicated/Settings get (Ljava/lang/String;I)I
+
+#Loot Providers
+accessible field net/minecraft/data/loot/BlockLootSubProvider enabledFeatures Lnet/minecraft/world/flag/FeatureFlagSet;
+accessible field net/minecraft/data/loot/BlockLootSubProvider map Ljava/util/Map;
+
+
 #Client UI
-#accessible class net/minecraft/client/gui/screens/worldselection/CreateWorldScreen$WorldTab
-#accessible class net/minecraft/client/gui/screens/worldselection/SwitchGrid
+accessible class net/minecraft/client/gui/screens/worldselection/CreateWorldScreen$WorldTab
+accessible class net/minecraft/client/gui/screens/worldselection/SwitchGrid
 
 #World Preset
-#accessible class net/minecraft/world/level/levelgen/presets/WorldPresets$Bootstrap
+accessible class net/minecraft/world/level/levelgen/presets/WorldPresets$Bootstrap
 
+mutable field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen imageHeight I
 #Chunk Gen
-#extendable class net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator
-#accessible field net/minecraft/world/level/chunk/ChunkGenerator generationSettingsGetter Ljava/util/function/Function;
-#accessible method net/minecraft/world/level/chunk/ChunkGenerator getWritableArea (Lnet/minecraft/world/level/chunk/ChunkAccess;)Lnet/minecraft/world/level/levelgen/structure/BoundingBox;
+extendable class net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator
+accessible field net/minecraft/world/level/chunk/ChunkGenerator generationSettingsGetter Ljava/util/function/Function;
+accessible method net/minecraft/world/level/chunk/ChunkGenerator getWritableArea (Lnet/minecraft/world/level/chunk/ChunkAccess;)Lnet/minecraft/world/level/levelgen/structure/BoundingBox;
 
 #Server Properties
 #accessible method net/minecraft/server/dedicated/Settings get (Ljava/lang/String;I)I
@@ -31,4 +40,4 @@ classTweaker v1 official
 #accessible class net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
 
 #Item Rendering
-#accessible method net/minecraft/client/renderer/item/ItemStackRenderState firstLayer ()Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;
+accessible method net/minecraft/client/renderer/item/ItemStackRenderState firstLayer ()Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;

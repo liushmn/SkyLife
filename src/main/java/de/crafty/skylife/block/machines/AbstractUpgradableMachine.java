@@ -48,23 +48,6 @@ public abstract class AbstractUpgradableMachine<S extends BlockEntity> extends B
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    protected abstract Property<? extends Comparable<?>> getUpgradeProperty();
+    public abstract Property<? extends Comparable<?>> getUpgradeProperty();
 
-
-
-    @Override
-    public void appendHoverText(ItemStack itemStack, Item.TooltipContext tooltipContext, List<Component> list, TooltipFlag tooltipFlag) {
-        super.appendHoverText(itemStack, tooltipContext, list, tooltipFlag);
-
-        BlockItemStateProperties stateProps = itemStack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
-        Comparable<?> prop = stateProps.get(this.getUpgradeProperty());
-
-        if(prop == null)
-            return;
-
-        list.add(
-                Component.translatable("skylife.machine.upgrade").append(": ").withStyle(ChatFormatting.GRAY)
-                        .append(Component.literal(prop.toString()).withStyle(ChatFormatting.BLUE))
-        );
-    }
 }

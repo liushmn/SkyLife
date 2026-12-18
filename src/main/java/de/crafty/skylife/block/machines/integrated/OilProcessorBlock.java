@@ -79,6 +79,7 @@ public class OilProcessorBlock extends BaseFluidEnergyBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(IO_BOTTOM, IO_RIGHT, IO_BACK, ENERGY, FACING);
     }
 
@@ -154,12 +155,6 @@ public class OilProcessorBlock extends BaseFluidEnergyBlock {
         }
 
         return result;
-    }
-
-    @Override
-    protected void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        Containers.dropContentsOnDestroy(blockState, blockState2, level, blockPos);
-        super.onRemove(blockState, level, blockPos, blockState2, bl);
     }
 
     public static VoxelShape makeShapeNorth() {

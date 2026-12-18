@@ -22,6 +22,7 @@ public class TagRegistry {
 
     public static final TagKey<Item> WOODEN_TOOLS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SkyLife.MODID, "wooden_tools"));
     public static final TagKey<Item> STONE_TOOLS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SkyLife.MODID, "stone_tools"));
+    public static final TagKey<Item> COPPER_TOOLS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SkyLife.MODID, "copper_tools"));
     public static final TagKey<Item> IRON_TOOLS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SkyLife.MODID, "iron_tools"));
     public static final TagKey<Item> GOLD_TOOLS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SkyLife.MODID, "golden_tools"));
     public static final TagKey<Item> DIAMOND_TOOLS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(SkyLife.MODID, "diamond_tools"));

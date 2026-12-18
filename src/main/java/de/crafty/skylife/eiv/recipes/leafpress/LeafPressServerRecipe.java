@@ -46,15 +46,15 @@ public class LeafPressServerRecipe implements IEivServerRecipe {
 
         compoundTag.put("inputs", EivTagUtil.createBlockList(this.inputs));
         compoundTag.putFloat("amount", this.amount);
-        compoundTag.put("output", EivTagUtil.encodeItemStack(this.output));
+        compoundTag.put("output", EivTagUtil.encodeItemStackOnServer(this.output));
     }
 
     @Override
     public void loadFromTag(CompoundTag compoundTag) {
 
         this.inputs = EivTagUtil.reconstructBlockList(compoundTag, "inputs");
-        this.amount = compoundTag.getFloat("amount");
-        this.output = EivTagUtil.decodeItemStack(compoundTag.getCompound("output"));
+        this.amount = compoundTag.getFloatOr("amount", 0.0F);
+        this.output = EivTagUtil.decodeItemStackOnClient(compoundTag.getCompoundOrEmpty("output"));
     }
 
     @Override

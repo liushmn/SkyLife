@@ -2,6 +2,7 @@ package de.crafty.skylife.blockentities.machines.integrated;
 
 import de.crafty.lifecompat.fluid.blockentity.AbstractFluidEnergyConsumerBlockEntity;
 import de.crafty.lifecompat.util.FluidUnitConverter;
+import de.crafty.skylife.block.machines.IUpgradableMachine;
 import de.crafty.skylife.block.machines.integrated.BlockMelterBlock;
 import de.crafty.skylife.blockentities.MeltingBlockEntity;
 import de.crafty.skylife.config.BlockMeltingConfig;
@@ -13,6 +14,7 @@ import de.crafty.skylife.registry.BlockEntityRegistry;
 import de.crafty.skylife.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,6 +39,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.ticks.ContainerSingleItem;
 import org.jetbrains.annotations.NotNull;
 
@@ -182,27 +186,43 @@ public class BlockMelterBlockEntity extends AbstractFluidEnergyConsumerBlockEnti
         this.updateRecipe();
     }
 
+
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        IUpgradableMachine<BlockMelterBlockEntity> machine = (IUpgradableMachine<BlockMelterBlockEntity>) state.getBlock();
 
-        tag.put("meltingStack", this.meltingStack.saveOptional(provider));
+        if (!this.getMeltingStack().isEmpty())
+            Block.popResource(this.getLevel(), pos, this.getMeltingStack().copy());
+
+        Item currentUpgrade = machine.getCurrentUpgrade(state);
+        if (currentUpgrade != null)
+            Block.popResource(this.getLevel(), pos, new ItemStack(currentUpgrade));
+
+        super.preRemoveSideEffects(pos, state);
+    }
 
 
-        tag.putInt("meltingProgress", this.meltingProgress);
-        tag.putInt("totalMeltingTime", this.totalMeltingTime);
-        tag.putBoolean("upgraded", this.upgraded);
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+
+        output.store("meltingStack", ItemStack.OPTIONAL_CODEC, this.meltingStack);
+
+
+        output.putInt("meltingProgress", this.meltingProgress);
+        output.putInt("totalMeltingTime", this.totalMeltingTime);
+        output.putBoolean("upgraded", this.upgraded);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
 
-        this.meltingStack = ItemStack.parseOptional(provider, tag.getCompound("meltingStack"));
+        this.meltingStack = input.read("meltingStack", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
 
-        this.meltingProgress = tag.getInt("meltingProgress");
-        this.totalMeltingTime = tag.getInt("totalMeltingTime");
-        this.upgraded = tag.getBoolean("upgraded");
+        this.meltingProgress = input.getIntOr("meltingProgress", 0);
+        this.totalMeltingTime = input.getIntOr("totalMeltingTime", 0);
+        this.upgraded = input.getBooleanOr("upgraded", false);
     }
 
 
@@ -244,10 +264,11 @@ public class BlockMelterBlockEntity extends AbstractFluidEnergyConsumerBlockEnti
 
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput dataComponentInput) {
-        super.applyImplicitComponents(dataComponentInput);
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
 
-        this.meltingStack = dataComponentInput.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
+        this.meltingStack = components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
+
     }
 
     @Override

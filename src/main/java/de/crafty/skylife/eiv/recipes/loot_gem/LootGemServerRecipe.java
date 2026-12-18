@@ -12,6 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -47,7 +48,7 @@ public class LootGemServerRecipe implements IEivServerRecipe {
         compoundTag.putString("gem", EivTagUtil.itemToString(this.gem));
 
         ListTag contentTag = EivTagUtil.writeList(this.loot.lootEntries(), (lootEntry, encoded) -> {
-            encoded.put("stack", ItemStack.CODEC.encode(lootEntry.loot(), NbtOps.INSTANCE, new CompoundTag()).getOrThrow());
+            encoded.put("stack", ItemStack.CODEC.encode(lootEntry.loot().create(), NbtOps.INSTANCE, new CompoundTag()).getOrThrow());
             encoded.putInt("weight", lootEntry.weight());
             encoded.putInt("min", lootEntry.min());
             encoded.putInt("max", lootEntry.max());
@@ -68,24 +69,24 @@ public class LootGemServerRecipe implements IEivServerRecipe {
     @Override
     public void loadFromTag(CompoundTag compoundTag) {
 
-        this.gem = EivTagUtil.itemFromString(compoundTag.getString("gem"));
+        this.gem = EivTagUtil.itemFromString(compoundTag.getStringOr("gem", ""));
 
         List<LootGemItem.LootEntry> lootEntries = EivTagUtil.readList(compoundTag, "content", encoded -> {
-            ItemStack lootStack = ItemStack.CODEC.decode(NbtOps.INSTANCE, encoded.getCompound("stack")).getOrThrow().getFirst();
-            int weight = encoded.getInt("weight");
-            int min = encoded.getInt("min");
-            int max = encoded.getInt("max");
+            ItemStack lootStack = ItemStack.CODEC.decode(NbtOps.INSTANCE, encoded.getCompoundOrEmpty("stack")).getOrThrow().getFirst();
+            int weight = encoded.getIntOr("weight", 0);
+            int min = encoded.getIntOr("min", 0);
+            int max = encoded.getIntOr("max", 0);
 
-            return new LootGemItem.LootEntry(lootStack, weight, min, max);
+            return new LootGemItem.LootEntry(ItemStackTemplate.fromNonEmptyStack(lootStack), weight, min, max);
         });
 
         HashMap<EntityType<?>, Float> entityChances = new LinkedHashMap<>();
-        CompoundTag entityChanceTag = compoundTag.getCompound("entityChances");
+        CompoundTag entityChanceTag = compoundTag.getCompoundOrEmpty("entityChances");
 
-        entityChanceTag.getAllKeys().forEach(entityTypeId -> {
+        entityChanceTag.keySet().forEach(entityTypeId -> {
             EntityType<?> entityType = EntityType.byString(entityTypeId).orElseThrow();
 
-            float chance = entityChanceTag.getFloat(entityTypeId);
+            float chance = entityChanceTag.getFloatOr(entityTypeId, 0.0F);
             entityChances.put(entityType, chance);
         });
 

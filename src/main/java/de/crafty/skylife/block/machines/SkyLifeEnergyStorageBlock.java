@@ -69,7 +69,7 @@ public abstract class SkyLifeEnergyStorageBlock extends BaseEnergyBlock {
             return result;
 
         if(level.getBlockEntity(blockPos) instanceof IEnergyHolder holder && level.isClientSide())
-            player.displayClientMessage(Component.translatable("energy.lifecompat.stored.container").append(": ").withStyle(ChatFormatting.GRAY).append(Component.literal(EnergyUnitConverter.format(holder.getStoredEnergy())).withStyle(ChatFormatting.DARK_PURPLE)), false);
+            player.sendOverlayMessage(Component.translatable("energy.lifecompat.stored.container").append(": ").withStyle(ChatFormatting.GRAY).append(Component.literal(EnergyUnitConverter.format(holder.getStoredEnergy())).withStyle(ChatFormatting.DARK_PURPLE)));
 
         return InteractionResult.SUCCESS;
     }
@@ -93,7 +93,7 @@ public abstract class SkyLifeEnergyStorageBlock extends BaseEnergyBlock {
 
     @Override
     protected InteractionResult useItemOn(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
-        return itemStack.is(ItemRegistry.MACHINE_KEY) && this.tryChangeIO(level, blockPos, blockState, player, blockHitResult.getDirection()) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        return itemStack.is(ItemRegistry.MACHINE_KEY) && this.tryChangeIO(level, blockPos, blockState, player, blockHitResult.getDirection()) ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     public enum Tier {

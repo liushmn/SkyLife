@@ -14,8 +14,11 @@ import de.crafty.skylife.network.SkyLifeNetworkServer;
 import de.crafty.skylife.structure.resource_island.ResourceIslandStructure;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.level.block.Block;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -98,9 +101,14 @@ public class SkyLife implements ModInitializer {
         EventManager.registerListener(BaseEvents.BLOCK_ENTITY_LOAD, new BlockEntityLoadListener());
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> SkyLifeCommand.register(dispatcher));
+
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            LOGGER.error("States: {}", Block.BLOCK_STATE_REGISTRY.size());
+        });
     }
 
     public void loadConfigs(){
+        LOGGER.info("Loading configs...");
         SkyLifeConfigs.HAMMER.load();
         SkyLifeConfigs.BLOCK_TRANSFORMATION.load();
         SkyLifeConfigs.SAPLING_GROWTH_CONFIG.load();

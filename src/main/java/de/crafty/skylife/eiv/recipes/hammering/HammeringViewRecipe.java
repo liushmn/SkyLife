@@ -26,6 +26,7 @@ public class HammeringViewRecipe implements IEivViewRecipe {
     private final SlotContent hammers = SlotContent.of(List.of(
             new ItemStack(ItemRegistry.WOODEN_HAMMER),
             new ItemStack(ItemRegistry.STONE_HAMMER),
+            new ItemStack(ItemRegistry.COPPER_HAMMER),
             new ItemStack(ItemRegistry.IRON_HAMMER),
             new ItemStack(ItemRegistry.GOLDEN_HAMMER),
             new ItemStack(ItemRegistry.DIAMOND_HAMMER),

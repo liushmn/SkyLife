@@ -8,6 +8,7 @@ import de.crafty.skylife.item.LootGemItem;
 import de.crafty.skylife.registry.BlockRegistry;
 import de.crafty.skylife.registry.ItemRegistry;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtOps;
@@ -16,6 +17,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -79,7 +81,7 @@ public class LootGemConfig extends AbstractSkyLifeConfig {
             JsonArray lootJson = new JsonArray();
             lootContent.lootEntries().forEach(entry -> {
                 JsonObject lootEntry = new JsonObject();
-                lootEntry.add("stack", ItemStack.CODEC.encode(entry.loot(), JsonOps.INSTANCE, new JsonObject()).getOrThrow());
+                lootEntry.add("stack", ItemStackTemplate.CODEC.encode(entry.loot(), JsonOps.INSTANCE, new JsonObject()).getOrThrow());
                 lootEntry.addProperty("weight", entry.weight());
                 lootEntry.addProperty("min", entry.min());
                 lootEntry.addProperty("max", entry.max());
@@ -110,7 +112,7 @@ public class LootGemConfig extends AbstractSkyLifeConfig {
 
             lootArray.forEach(encodedLootEntry -> {
                 JsonObject lootEntryJson = encodedLootEntry.getAsJsonObject();
-                ItemStack stack = ItemStack.CODEC.decode(JsonOps.INSTANCE, lootEntryJson.getAsJsonObject("stack")).getOrThrow().getFirst();
+                ItemStackTemplate stack = ItemStackTemplate.CODEC.decode(JsonOps.INSTANCE, lootEntryJson.getAsJsonObject("stack")).getOrThrow().getFirst();
                 int weight = lootEntryJson.get("weight").getAsInt();
                 int min = lootEntryJson.get("min").getAsInt();
                 int max = lootEntryJson.get("max").getAsInt();
@@ -342,14 +344,19 @@ public class LootGemConfig extends AbstractSkyLifeConfig {
     }
 
 
-    private ItemStack createOmniousBottle(int omniousAmplifier) {
-        ItemStack stack = new ItemStack(Items.OMINOUS_BOTTLE);
-        stack.set(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, new OminousBottleAmplifier(omniousAmplifier));
-        return stack;
+    private ItemStackTemplate createOmniousBottle(int ominousAmplifier) {
+
+        DataComponentPatch.Builder builder = DataComponentPatch.builder();
+        builder.set(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, new OminousBottleAmplifier(ominousAmplifier));
+        return new ItemStackTemplate(Items.OMINOUS_BOTTLE, builder.build());
     }
 
-    private ItemStack createPotion(Holder<Potion> potion) {
-        return PotionContents.createItemStack(Items.POTION, potion);
+    private ItemStackTemplate createPotion(Holder<Potion> potion) {
+
+        DataComponentPatch.Builder builder = DataComponentPatch.builder();
+        builder.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
+
+        return new ItemStackTemplate(Items.POTION, builder.build());
     }
 
     private void registerLootContent(Item gem, LootGemItem.LootContent lootContent) {

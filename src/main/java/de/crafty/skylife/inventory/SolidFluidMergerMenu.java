@@ -160,6 +160,7 @@ public class SolidFluidMergerMenu extends AbstractEnergyContainerMenu {
             super(container, i, j, k);
         }
 
+
         @Override
         public boolean mayPlace(ItemStack itemStack) {
             return false;

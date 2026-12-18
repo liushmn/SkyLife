@@ -13,18 +13,17 @@ import de.crafty.skylife.registry.TagRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
@@ -43,6 +42,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -182,6 +183,9 @@ public class BlockBreakerBlockEntity extends AbstractEnergyConsumer implements C
         if(stack.is(TagRegistry.IRON_TOOLS))
             return ToolType.IRON;
 
+        if(stack.is(TagRegistry.COPPER_TOOLS))
+            return ToolType.COPPER;
+
         if(stack.is(TagRegistry.STONE_TOOLS))
             return ToolType.STONE;
 
@@ -192,30 +196,31 @@ public class BlockBreakerBlockEntity extends AbstractEnergyConsumer implements C
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
-        tag.putString("toolType", this.toolType.name());
-        tag.putFloat("destroyProgress", this.destroyProgress);
-        tag.putFloat("lastSentProgress", this.lastSentProgress);
-        tag.putString("targetBlock", BuiltInRegistries.BLOCK.getKey(this.targetBlock).toString());
-        tag.putInt("destroyTicks", this.destroyTicks);
+        output.putString("toolType", this.toolType.name());
+        output.putFloat("destroyProgress", this.destroyProgress);
+        output.putFloat("lastSentProgress", this.lastSentProgress);
+        output.putString("targetBlock", BuiltInRegistries.BLOCK.getKey(this.targetBlock).toString());
+        output.putInt("destroyTicks", this.destroyTicks);
 
-        ContainerHelper.saveAllItems(tag, this.items, provider);
+        ContainerHelper.saveAllItems(output, this.items);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.loadAdditional(compoundTag, provider);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
 
-        this.toolType = ToolType.valueOf(compoundTag.getString("toolType"));
-        this.destroyProgress = compoundTag.getFloat("destroyProgress");
-        this.lastSentProgress = compoundTag.getFloat("lastSentProgress");
-        this.targetBlock = BuiltInRegistries.BLOCK.getValue(Identifier.tryParse(compoundTag.getString("targetBlock")));
-        this.destroyTicks = compoundTag.getInt("destroyTicks");
+        this.toolType = ToolType.valueOf(input.getStringOr("toolType", ToolType.NONE.name()));
+        this.destroyProgress = input.getFloatOr("destroyProgress", 0.0F);
+        this.lastSentProgress = input.getFloatOr("lastSentProgress", 0.0F);
+        this.targetBlock = BuiltInRegistries.BLOCK.getValue(Identifier.tryParse(input.getStringOr("targetBlock", "minecraft:air")));
+        this.destroyTicks = input.getIntOr("destroyTicks", 0);
 
-        ContainerHelper.loadAllItems(compoundTag, this.items, provider);
+        ContainerHelper.loadAllItems(input, this.items);
     }
+
 
 
     public float getDestroyProgress(ServerLevel level, BlockPos blockPos) {
@@ -241,6 +246,8 @@ public class BlockBreakerBlockEntity extends AbstractEnergyConsumer implements C
 
         return 0.0F;
     }
+
+    //TODO check whether content drops correctly
 
     @Override
     protected void performAction(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState) {
@@ -335,9 +342,7 @@ public class BlockBreakerBlockEntity extends AbstractEnergyConsumer implements C
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag tag = super.getUpdateTag(provider);
-        this.saveAdditional(tag, provider);
-        return tag;
+        return this.saveCustomOnly(provider);
     }
 
     //----------- Container -----------
@@ -420,12 +425,15 @@ public class BlockBreakerBlockEntity extends AbstractEnergyConsumer implements C
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput dataComponentInput) {
-        dataComponentInput.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
+
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
         builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.items));
     }
 
@@ -433,6 +441,7 @@ public class BlockBreakerBlockEntity extends AbstractEnergyConsumer implements C
         NONE(10),
         WOOD(20),
         STONE(30),
+        COPPER(30),
         IRON(40),
         GOLD(45),
         DIAMOND(75),
